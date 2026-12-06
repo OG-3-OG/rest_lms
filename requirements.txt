@@ -1,0 +1,5 @@
+# Install with: pip install -r requirements.txt
+Django>=5.2,<5.3          # 5.2 is a long-term-support release (security fixes until April 2028)
+dj-database-url>=2.2      # reads DATABASE_URL
+python-dotenv>=1.0        # loads settings from .env
+psycopg[binary]>=3.2      # PostgreSQL driver (not needed for SQLite, but harmless)

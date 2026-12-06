@@ -1,0 +1,785 @@
+[
+  {
+    "code": "BTH 1200",
+    "subject": "BTH",
+    "number": 1200,
+    "title": "Foundations of Christian Doctrine I",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "A major study of the Bible in a systematic way, the principal doctrines of the Scriptures will be outlined, and each discussed in a step-by-step process. Through this experience, the student will have a better understanding of great teachings of the Bible."
+  },
+  {
+    "code": "BTH 1300",
+    "subject": "BTH",
+    "number": 1300,
+    "title": "Operation of the Holy Spirit",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "A scriptural and practical presentation of the gifts and manifestations of the Holy Spirit, Including their nature and value. The Questions and difficulties associated with the topic will be dealt with and evaluated."
+  },
+  {
+    "code": "BTH 1400",
+    "subject": "BTH",
+    "number": 1400,
+    "title": "Introduction to Praise & Worship",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "A course to study the Scriptural aspects of praise and worship. The student will make a scriptural layout to show the proper development of a church music program and how it can be effective in the worship service."
+  },
+  {
+    "code": "BTH 1500",
+    "subject": "BTH",
+    "number": 1500,
+    "title": "Apocalyptic Literature I (Revelation)",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth exploration of the Book of Revelation, examining its historical, literary, and theological dimensions within the broader context of apocalyptic literature. Students will analyze Revelation's symbolic imagery, prophetic themes, and eschatological messages, considering its historical background in the first-century Roman world and its relevance to contemporary interpretations. Through critical reading, discussion, and research, the course will explore key theological concepts such as judgment, salvation, and the ultimate fulfillment of divine purpose. Special attention will be given to the literary structure, intertextual connections with the Hebrew Scriptures, and the influence of Revelation on Christian thought and culture"
+  },
+  {
+    "code": "BTH 1600",
+    "subject": "BTH",
+    "number": 1600,
+    "title": "Introduction to Biblical Language",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "A course to teach students to use the various reference books and to understand the proper translation of the scripture without having a thorough understanding and reading knowledge of Greek and Hebrew. Students will learn the alphabet and necessary information to be able to go to the right source to verify the translation of the scripture."
+  },
+  {
+    "code": "BTH 2200",
+    "subject": "BTH",
+    "number": 2200,
+    "title": "Foundations of Christian Doctrine II",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "The second of two courses that studies the Bible in a systematic way. The principal doctrines of the Scriptures will be outlined, and each discussed in a step-by-step process. Through this experience the student will have a better understanding of the great teachings of the Bible."
+  },
+  {
+    "code": "BTH 2400",
+    "subject": "BTH",
+    "number": 2400,
+    "title": "Concepts of Worship",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "A practical application in the development of a sacred music program. The student will gain experiences in developing and conducting choir and congregational music for praise and worship services and special events."
+  },
+  {
+    "code": "BTH 3100",
+    "subject": "BTH",
+    "number": 3100,
+    "title": "Hermeneutics",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an in-depth exploration of hermeneutics, the art and science of interpretation, with a particular focus on texts of religious, philosophical, and literary significance. Students will engage with key interpretive theories, methodologies, and historical developments that have shaped the discipline, from classical to contemporary perspectives. Emphasis will be placed on understanding the relationship between author, text, and reader, and how cultural, historical, and linguistic contexts influence meaning."
+  },
+  {
+    "code": "BTH 3200",
+    "subject": "BTH",
+    "number": 3200,
+    "title": "Homiletics",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an in-depth study of the principles and practices of preaching, focusing on the art and craft of sermon preparation and delivery. Students will explore the theological foundations of preaching, the role of the preacher, and the importance of effective communication in conveying biblical truth. Emphasis will be placed on the development of exegetical, structural, and rhetorical skills necessary for crafting compelling and biblically sound sermons."
+  },
+  {
+    "code": "BTH 3500",
+    "subject": "BTH",
+    "number": 3500,
+    "title": "Apocalyptic Literature II (Daniel)",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth exploration of the apocalyptic themes, literary structure, and theological significance of the Book of Daniel within the context of ancient Jewish and Near Eastern literature. Students will analyze the historical background, cultural influences, and eschatological motifs present in the text, with a focus on its visionary elements, symbolism, and prophetic messages."
+  },
+  {
+    "code": "BTH 3600",
+    "subject": "BTH",
+    "number": 3600,
+    "title": "Philosophy of Religion",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course explores philosophical questions and issues related to religion, critically examining concepts such as the nature and existence of God, faith and reason, the problem of evil, religious experience, and the relationship between religion and morality. Students will engage with classical and contemporary philosophical texts from various traditions, analyzing arguments for and against the existence of God, the rationality of religious belief, and the implications of religious pluralism. The course encourages critical thinking and open discussion, providing students with a deeper understanding of religious thought from a philosophical perspective."
+  },
+  {
+    "code": "BTH 3700",
+    "subject": "BTH",
+    "number": 3700,
+    "title": "Apologetics",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an in-depth exploration of Christian apologetics, the discipline of defending religious doctrines through systematic argumentation and discourse. Students will engage with historical and contemporary apologetic methods, examining the rational foundations of faith, the existence of God, the problem of evil, and the reliability of religious texts. Through critical analysis and discussion, students will develop the skills to articulate and defend their beliefs in various contexts, fostering a deeper understanding of their faith and its intellectual underpinnings."
+  },
+  {
+    "code": "BTH 3800",
+    "subject": "BTH",
+    "number": 3800,
+    "title": "Systematic Theology I",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "Systematic Theology I is an introductory exploration of Christian theology, focusing on the foundational doctrines of the faith. This course examines theological methodology, the nature and attributes of God, the doctrine of revelation (including Scripture and general revelation), the Trinity, creation, providence, and humanity's relationship to God. Students will engage with key biblical texts, historical developments, and contemporary theological perspectives to develop a well-rounded understanding of these core doctrines."
+  },
+  {
+    "code": "BTH 3900",
+    "subject": "BTH",
+    "number": 3900,
+    "title": "Systematic Theology II",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "Systematic Theology II builds upon the foundational concepts introduced in Systematic Theology I, focusing on the central doctrines of the Christian faith with a deeper exploration of theological themes. This course examines key topics such as Christology (the person and work of Christ), Pneumatology (the doctrine of the Holy Spirit), Soteriology (the doctrine of salvation), Ecclesiology (the doctrine of the Church), and Eschatology (the doctrine of last things). Special attention is given to the biblical foundations, historical development, and contemporary applications of these doctrines within various theological traditions."
+  },
+  {
+    "code": "BTH 4100",
+    "subject": "BTH",
+    "number": 4100,
+    "title": "Pastoral Ministries I",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an introduction to the foundational principles and practices of pastoral ministry. This course explores the biblical and theological basis of pastoral leadership, emphasizing the role of the pastor as shepherd, servant, and leader within the local church. Topics covered include pastoral calling and identity, spiritual formation, sermon preparation, pastoral care and counseling, leadership development, and ethical considerations in ministry."
+  },
+  {
+    "code": "BTH 4200",
+    "subject": "BTH",
+    "number": 4200,
+    "title": "Pastoral Ministries II",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course is a continuation of Pastoral Ministries I, providing an in-depth exploration of the practical and theological aspects of pastoral leadership and ministry. This course focuses on advanced topics such as sermon preparation and delivery, pastoral care and counseling, church administration, conflict resolution, and leadership development within a congregational setting. Students will engage with contemporary challenges in ministry, including cultural dynamics, ethical considerations, and the integration of technology in church operations."
+  },
+  {
+    "code": "BTH 4300",
+    "subject": "BTH",
+    "number": 4300,
+    "title": "Leviticus/Hebrews",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an in-depth study of the biblical books of Leviticus and Hebrews, exploring their theological themes, historical contexts, and interconnections. Leviticus, a cornerstone of the Old Testament, outlines the laws, sacrificial system, and holiness code central to Israel's covenant relationship with God. Hebrews, a New Testament epistle, interprets these themes in light of Christ's fulfillment of the Old Testament priesthood and sacrificial system. Students will examine key topics such as the holiness of God, the role of the priesthood, the Day of Atonement, and the typology of sacrifices. The course will also analyze how Hebrews presents Jesus as the ultimate high priest and perfect sacrifice, offering a new covenant that supersedes the old. Special attention will be given to the literary structures, theological implications, and practical applications of these texts for contemporary faith and practice."
+  },
+  {
+    "code": "BTH 4400",
+    "subject": "BTH",
+    "number": 4400,
+    "title": "Seminar in New Testament Theology",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This seminar offers an in-depth exploration of the major theological themes and concepts found in the New Testament, focusing on their historical, literary, and doctrinal significance. Students will critically engage with key theological motifs such as Christology, soteriology, eschatology, ecclesiology, and the role of the Holy Spirit, as presented in the Gospels, Pauline Epistles, and other New Testament writings. Special attention will be given to the development of New Testament theology within its first-century Jewish and Greco-Roman contexts, as well as its relevance to contemporary Christian thought and practice."
+  },
+  {
+    "code": "BTH 4410",
+    "subject": "BTH",
+    "number": 4410,
+    "title": "Isaiah",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth study of the Book of Isaiah, focusing on its historical, literary, and theological aspects. Students will explore the major themes, prophetic messages, and the socio-political context of Isaiah's time. The course will cover the structure and composition of the book, the role of Isaiah as a prophet, and the significance of his prophecies in both the Old and New Testaments. Through critical analysis and interpretation, students will gain a deeper understanding of Isaiah's message and its relevance to contemporary faith and practice."
+  },
+  {
+    "code": "BTH 4500",
+    "subject": "BTH",
+    "number": 4500,
+    "title": "Seminar in Old Testament Theology",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This seminar provides an in-depth exploration of the theological themes and concepts found in the Old Testament, examining their historical, literary, and canonical contexts. Students will engage with key theological topics such as creation, covenant, law, prophecy, wisdom, and worship, considering how these elements contribute to the overall theological message of the Hebrew Scriptures."
+  },
+  {
+    "code": "BTH 5600",
+    "subject": "BTH",
+    "number": 5600,
+    "title": "Specialized Study in Theology I",
+    "min_credits": 3,
+    "max_credits": 9,
+    "description": "This course offers an in-depth exploration of theological concepts and doctrines, focusing on their historical development and contemporary relevance. Students will engage with key theological texts and thinkers, examining the foundational beliefs and practices of the Christian faith. Topics include systematic theology, biblical theology, historical theology, and practical theology. Through critical analysis and discussion, students will develop a deeper understanding of theological issues and their application to ministry and everyday life. By the end of the course, students will be equipped with the knowledge and skills necessary for advanced theological study and effective ministry. Graduate-level."
+  },
+  {
+    "code": "BTH 6600",
+    "subject": "BTH",
+    "number": 6600,
+    "title": "Specialized Study in Theology II",
+    "min_credits": 3,
+    "max_credits": 9,
+    "description": "This course offers an advanced exploration of theological concepts and doctrines, building upon the foundational knowledge acquired in previous theology courses. Students will engage with key theological texts and thinkers, examining the historical development and contemporary relevance of various theological issues. Topics include systematic theology, biblical theology, historical theology, and practical theology. Through critical analysis and discussion, students will deepen their understanding of theological issues and their application to ministry and everyday life. By the end of the course, students will be equipped with the knowledge and skills necessary for advanced theological study and effective ministry. Doctoral-level."
+  },
+  {
+    "code": "CCS 2100",
+    "subject": "CCS",
+    "number": 2100,
+    "title": "Principles of Counseling (Caring for People)",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "Study of the basic concepts and techniques of counseling, including the effective use of scripture, Attention will be given to special areas such as the counseling of young people, emotionally and mentally ill, and those with marriage problems."
+  },
+  {
+    "code": "CLE 400",
+    "subject": "CLE",
+    "number": 400,
+    "title": "Christian Life Ministry Experience I",
+    "min_credits": 1,
+    "max_credits": 9,
+    "description": "This course provides an immersive introduction to Christian life and ministry, designed for undergraduate students seeking to deepen their understanding and practice of faith. Through a combination of theoretical study and practical experience, students will explore the foundational principles of Christian ministry, including biblical teachings, spiritual formation, and community service. The course emphasizes personal growth, ethical leadership, and effective communication within a ministry context. Students will engage in hands-on ministry activities, reflective journaling, and collaborative projects to apply their learning in real-world settings. By the end of the course, students will have developed a solid foundation for future ministry work and a deeper appreciation for the role of faith in everyday life."
+  },
+  {
+    "code": "CLE 500",
+    "subject": "CLE",
+    "number": 500,
+    "title": "Christian Life Ministry Experience II",
+    "min_credits": 1,
+    "max_credits": 9,
+    "description": "Christian Life Ministry Experience II is an advanced graduate-level course designed for students who have completed Christian Life Ministry Experience I. This course focuses on the integration of advanced biblical teachings, spiritual formation, and community service within a ministry context. Students will engage in in-depth study and practical application of leadership principles, ethical decision-making, and effective communication strategies. The course emphasizes the development of innovative approaches to contemporary issues in ministry and the creation of sustainable outreach programs. Through hands-on ministry activities, reflective journaling, and collaborative projects, students will refine their skills and knowledge to lead and serve effectively in diverse ministry settings."
+  },
+  {
+    "code": "CLE 600",
+    "subject": "CLE",
+    "number": 600,
+    "title": "Christian Life Ministry Experience III",
+    "min_credits": 1,
+    "max_credits": 9,
+    "description": "Christian Life Ministry Experience III is an advanced, doctoral-level course designed for students who have completed Christian Life Ministry Experience I and II. This course focuses on the integration of advanced biblical teachings, spiritual formation, and community service within a ministry context. Students will engage in in-depth study and practical application of leadership principles, ethical decision-making, and effective communication strategies. The course emphasizes the development of innovative approaches to contemporary issues in ministry and the creation of sustainable outreach programs. Through hands-on ministry activities, reflective journaling, and collaborative projects, students will refine their skills and knowledge to lead and serve effectively in diverse ministry settings. By the end of the course, students will be equipped to address the complex challenges of modern Christian life and ministry with confidence and competence."
+  },
+  {
+    "code": "COM 1100",
+    "subject": "COM",
+    "number": 1100,
+    "title": "English as Second Language",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course is designed to help non-native English speakers develop their language skills in reading, writing, listening, and speaking. Students will engage in a variety of activities to improve their vocabulary, grammar, pronunciation, and comprehension. The course will also cover cultural aspects of English-speaking countries to enhance students' understanding and communication abilities. By the end of the course, students will be equipped with the language skills necessary to succeed in academic and professional settings."
+  },
+  {
+    "code": "COM 1200",
+    "subject": "COM",
+    "number": 1200,
+    "title": "Communications I – Writing",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides a foundational understanding of effective written communication. Students will explore various writing styles and techniques, focusing on clarity, coherence, and organization. Topics include grammar, punctuation, sentence structure, and paragraph development. Through practical exercises and assignments, students will develop the skills necessary to write clearly and effectively for academic and professional purposes. By the end of the course, students will be equipped with the tools to communicate their ideas in writing with confidence and precision."
+  },
+  {
+    "code": "COM 2200",
+    "subject": "COM",
+    "number": 2200,
+    "title": "Communications II – Speaking",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides a foundational understanding of effective oral communication. Students will explore various speaking styles and techniques, focusing on clarity, coherence, and engagement. Topics include public speaking, interpersonal communication, listening skills, and the use of visual aids. Through practical exercises and assignments, students will develop the skills necessary to speak confidently and effectively in various settings. By the end of the course, students will be equipped with the tools to communicate their ideas verbally with confidence and precision."
+  },
+  {
+    "code": "COM 3200",
+    "subject": "COM",
+    "number": 3200,
+    "title": "Communications III (Teaching)",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an advanced understanding of the principles and practices involved in effective teaching. Students will explore various teaching styles and techniques, focusing on how to communicate complex ideas clearly and engagingly. Topics include lesson planning, classroom management, assessment strategies, and the use of technology in teaching. Through practical exercises and assignments, students will develop the skills necessary to teach effectively in various educational settings. By the end of the course, students will be equipped with the tools to become confident and impactful educators."
+  },
+  {
+    "code": "COM 3300",
+    "subject": "COM",
+    "number": 3300,
+    "title": "Introduction to Mass Communications",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "A survey of the functions of the principal forms of mass communication such as radio, television, film, printed material, and a study of their impact on society. Emphasis will be given to developing a Christian philosophy for mass media as it applies to the church."
+  },
+  {
+    "code": "COM 5100",
+    "subject": "COM",
+    "number": 5100,
+    "title": "Thesis Writing",
+    "min_credits": 6,
+    "max_credits": 6,
+    "description": "This course is designed to guide students through the process of writing a thesis, from the initial stages of research and proposal development to the final stages of writing and defense. Students will learn how to formulate research questions, conduct a literature review, design a research methodology, and present their findings in a clear and compelling manner. The course will also cover essential skills such as academic writing, citation practices, and ethical considerations in research. By the end of the course, students will have completed a substantial piece of original research and have their thesis approved by the Administrator."
+  },
+  {
+    "code": "COM 6100",
+    "subject": "COM",
+    "number": 6100,
+    "title": "Dissertation Writing",
+    "min_credits": 12,
+    "max_credits": 12,
+    "description": "This course is designed to guide graduate students through the process of writing a dissertation. Students will learn how to develop a research question, conduct a literature review, design a research methodology, collect and analyze data, and present their findings in a clear and compelling manner. The course will also cover essential skills such as academic writing, citation management, and ethical considerations in research. By the end of the course, students will have a complete dissertation proposal and a solid foundation for completing their dissertation"
+  },
+  {
+    "code": "LOB 3100",
+    "subject": "LOB",
+    "number": 3100,
+    "title": "Beginning Greek I",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an introduction to the fundamentals of New Testament Greek. Students will learn the Greek alphabet, basic grammar, and essential vocabulary. The course will focus on developing the skills necessary to read and translate simple Greek texts. Through practical exercises and assignments, students will gain a foundational understanding of Greek syntax and morphology. By the end of the course, students will be equipped with the tools to begin reading and interpreting the New Testament in its original language."
+  },
+  {
+    "code": "LOB 3200",
+    "subject": "LOB",
+    "number": 3200,
+    "title": "Beginning Greek II",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course builds upon the foundational principles covered in Beginning Greek I, providing a more advanced understanding of New Testament Greek. Students will deepen their knowledge of Greek grammar, syntax, and vocabulary, with a focus on translating and interpreting more complex Greek texts. Through practical exercises and assignments, students will develop the skills necessary to read and analyze the New Testament in its original language with greater accuracy and confidence. By the end of the course, students will be equipped with the tools to engage in advanced Greek studies and biblical exegesis."
+  },
+  {
+    "code": "LOB 4100",
+    "subject": "LOB",
+    "number": 4100,
+    "title": "Beginning Hebrew",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an introduction to the fundamentals of Biblical Hebrew. Students will learn the Hebrew alphabet, basic grammar, and essential vocabulary. The course will focus on developing the skills necessary to read and translate simple Hebrew texts. Through practical exercises and assignments, students will gain a foundational understanding of Hebrew syntax and morphology. By the end of the course, students will be equipped with the tools to begin reading and interpreting the Old Testament in its original language."
+  },
+  {
+    "code": "MIS 4800",
+    "subject": "MIS",
+    "number": 4800,
+    "title": "History of Cults",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an in-depth exploration of the origins, development, and impact of various cults throughout history. Students will examine the sociological, psychological, and theological aspects of cults, as well as the factors that contribute to their formation and growth. Topics include the definition of a cult, the characteristics of cult leaders and followers, and the methods used by cults to recruit and retain members. Through critical analysis and case studies, students will gain a deeper understanding of the dynamics of cults and their influence on individuals and society. By the end of the course, students will be equipped with the knowledge and skills necessary to recognize and respond to cultic behavior in various contexts."
+  },
+  {
+    "code": "MTH 1001",
+    "subject": "MTH",
+    "number": 1001,
+    "title": "Fundamentals of Math",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides a comprehensive introduction to the basic principles and concepts of mathematics. Students will explore topics such as arithmetic, algebra, geometry, and basic statistics. The course is designed to build a strong foundation in mathematical reasoning and problem-solving skills. Through practical exercises and assignments, students will develop the ability to apply mathematical concepts to real-world situations. By the end of the course, students will be equipped with the knowledge and skills necessary to succeed in more advanced mathematics courses."
+  },
+  {
+    "code": "NTS 1100",
+    "subject": "NTS",
+    "number": 1100,
+    "title": "Life of Christ",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth exploration of the life and ministry of Jesus Christ as presented in the Gospels. Students will examine the historical, cultural, and theological contexts of Jesus' life, focusing on His teachings, miracles, and the significance of His death and resurrection. The course will cover the major events of Jesus' life, including His birth, baptism, ministry, crucifixion, and resurrection. Through critical analysis and interpretation, students will gain a deeper understanding of the person and work of Jesus Christ and His impact on the Christian faith."
+  },
+  {
+    "code": "NTS 1200",
+    "subject": "NTS",
+    "number": 1200,
+    "title": "Acts (Missions)",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course is a study of the development of the early church and the role of key personalities involved in its growth. Major themes contained within its literary text will be identified and analyzed within the context of the first-century Roman world. It will note persecution endured by the evangelists, both lay and apostolic, and particular emphasis will be upon the leadership of the Holy Spirit relative to church organization and church-planting efforts by the apostle Paul."
+  },
+  {
+    "code": "NTS 1300",
+    "subject": "NTS",
+    "number": 1300,
+    "title": "Pauline Epistles I",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth study of the Pauline Epistles, focusing on their historical, literary, and theological aspects. Students will explore the major themes, doctrinal teachings, and the socio-political context of Paul's letters. The course will cover the structure and composition of the epistles, the role of Paul as an apostle, and the significance of his writings in the New Testament. Through critical analysis and interpretation, students will gain a deeper understanding of Paul's message and its relevance to contemporary faith and practice."
+  },
+  {
+    "code": "NTS 2300",
+    "subject": "NTS",
+    "number": 2300,
+    "title": "Pauline Epistles II",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "Pauline Epistles II is an in-depth study of the later letters of the Apostle Paul, focusing on their theological themes, historical contexts, and practical applications for the Christian faith and ministry. This course covers epistles such as Ephesians, Philippians, Colossians, 1 and 2 Thessalonians, and Philemon, examining key doctrinal concepts, ethical exhortations, and pastoral insights. Students will engage in critical exegesis, explore the socio-cultural background of the texts, and analyze Paul’s teachings on topics such as unity in Christ, eschatology, and Christian living."
+  },
+  {
+    "code": "NTS 2400",
+    "subject": "NTS",
+    "number": 2400,
+    "title": "Hebrews & General Epistles",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth study of the Book of Hebrews and the General Epistles of James, Peter, and Jude. Students will explore the historical, literary, and theological aspects of these New Testament writings. The course will cover the major themes, doctrinal teachings, and the socio-political context of each epistle. Through critical analysis and interpretation, students will gain a deeper understanding of the messages conveyed by these texts and their relevance to contemporary faith and practice."
+  },
+  {
+    "code": "NTS 3100",
+    "subject": "NTS",
+    "number": 3100,
+    "title": "Ephesians",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth study of the Book of Ephesians, focusing on its historical, literary, and theological aspects. Students will explore the major themes, doctrinal teachings, and the socio-political context of Paul's letter to the Ephesians. The course will cover the structure and composition of the epistle, the role of Paul as an apostle, and the significance of his teachings in the New Testament. Through critical analysis and interpretation, students will gain a deeper understanding of Paul's message and its relevance to contemporary faith and practice."
+  },
+  {
+    "code": "NTS 3200",
+    "subject": "NTS",
+    "number": 3200,
+    "title": "Pastoral Epistles",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth study of the Pastoral Epistles, focusing on their historical, literary, and theological aspects. Students will explore the major themes, doctrinal teachings, and the socio-political context of Paul's letters to Timothy and Titus. The course will cover the structure and composition of these epistles, the role of Paul as a mentor, and the significance of his instructions for church leadership and pastoral care. Through critical analysis and interpretation, students will gain a deeper understanding of Paul's guidance and its relevance to contemporary ministry and church administration."
+  },
+  {
+    "code": "NTS 4100",
+    "subject": "NTS",
+    "number": 4100,
+    "title": "Romans/Galatians",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth study of the Books of Romans and Galatians, focusing on their historical, literary, and theological aspects. Students will explore the major themes, doctrinal teachings, and the socio-political context of Paul's letters to the Romans and the Galatians. The course will cover the structure and composition of these epistles, the role of Paul as an apostle, and the significance of his teachings in the New Testament. Through critical analysis and interpretation, students will gain a deeper understanding of Paul's message and its relevance to contemporary faith and practice."
+  },
+  {
+    "code": "NTS 5600",
+    "subject": "NTS",
+    "number": 5600,
+    "title": "Specialized Study in New Testament",
+    "min_credits": 3,
+    "max_credits": 9,
+    "description": "This course offers an in-depth exploration of the New Testament, focusing on its historical, cultural, and theological contexts. Students will engage with the major themes, literary structures, and key figures of the New Testament, gaining a comprehensive understanding of its significance in the biblical canon. Through critical analysis and interpretation, students will explore the life and teachings of Jesus, the development of the early church, and the writings of the apostles. This course aims to equip students with the knowledge and skills necessary for advanced theological study and ministry."
+  },
+  {
+    "code": "OTS 2100",
+    "subject": "OTS",
+    "number": 2100,
+    "title": "Pentateuch",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "The content and theological significance of the first five books of the Bible. Special attention is given to Mosaic authorship, Genesis as the book of origins, the religious institutions of Israel (priesthood, sacrificial system, feasts), and Deuteronomy, which is the theological heart of the Old Testament."
+  },
+  {
+    "code": "OTS 2200",
+    "subject": "OTS",
+    "number": 2200,
+    "title": "Historical Books I (Joshua-Judges)",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth study of the historical books of Joshua and Judges, focusing on their historical, literary, and theological aspects. Students will explore the major themes, key events, and significant figures within these books. The course will cover the conquest of Canaan, the leadership of Joshua, the cyclical pattern of Israel's faithfulness and apostasy, and the role of the judges in Israel's history. Through critical analysis and interpretation, students will gain a deeper understanding of the historical context and theological messages of these books, enhancing their appreciation of the Old Testament narrative."
+  },
+  {
+    "code": "OTS 2300",
+    "subject": "OTS",
+    "number": 2300,
+    "title": "Historical Books II (Samuel – Kings)",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth study of the historical books of Samuel and Kings, focusing on their historical, literary, and theological aspects. Students will explore the major themes, key events, and significant figures within these books. The course will cover the establishment of the monarchy in Israel, the reigns of Saul, David, and Solomon, and the subsequent division of the kingdom. Through critical analysis and interpretation, students will gain a deeper understanding of the historical context and theological messages of these books, enhancing their appreciation of the Old Testament narrative."
+  },
+  {
+    "code": "OTS 2400",
+    "subject": "OTS",
+    "number": 2400,
+    "title": "Ezra-Nehemiah",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth exploration of the biblical books of Ezra and Nehemiah, focusing on their historical, theological, and literary significance within the post-exilic period of Israel’s history. Students will examine the themes of restoration, covenant renewal, leadership, and community identity as portrayed in the return from Babylonian exile and the rebuilding of Jerusalem's temple and walls."
+  },
+  {
+    "code": "OTS 2500",
+    "subject": "OTS",
+    "number": 2500,
+    "title": "Poetical Books (Job-Song of Solomon)",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth study of the poetical books of the Old Testament—Job, Psalms, Proverbs, Ecclesiastes, and Song of Solomon. Emphasizing their literary structures, theological themes, and historical contexts, students will explore the rich poetic and wisdom traditions that shape these texts. The course examines key motifs such as suffering and divine justice in Job, worship and lament in Psalms, practical wisdom in Proverbs, the pursuit of meaning in Ecclesiastes, and the celebration of love and human relationships in Song of Solomon. Students will engage in critical analysis of Hebrew poetry, parallelism, and metaphorical language, while also considering the relevance of these writings in contemporary faith and culture."
+  },
+  {
+    "code": "OTS 2600",
+    "subject": "OTS",
+    "number": 2600,
+    "title": "Major Prophets (Isaiah-Lamentations)",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an in-depth study of the Major Prophets of the Old Testament—Isaiah, Jeremiah, and Lamentations—examining their historical context, literary structure, theological themes, and prophetic messages. Students will explore the cultural, political, and religious background of ancient Israel and its neighbors to better understand the prophetic writings and their relevance to both their original audience and contemporary application. Special attention will be given to the themes of judgment, redemption, covenant faithfulness, and messianic prophecy. The course will incorporate critical analysis of key texts, discussions on prophetic symbolism, and reflections on the prophets’ calls for justice and repentance."
+  },
+  {
+    "code": "OTS 2700",
+    "subject": "OTS",
+    "number": 2700,
+    "title": "Minor Prophets (Hosea-Malachi)",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an in-depth study of the twelve Minor Prophets, from Hosea to Malachi, exploring their historical context, theological themes, and literary structures. Students will examine the prophetic messages of judgment, hope, and covenant renewal in light of Israel's social, political, and religious circumstances. Emphasis will be placed on the prophets' relevance to both their original audiences and contemporary applications. Key topics include the nature of prophecy, God's justice and mercy, the call to repentance, and the Messianic expectations found within these books. Through critical analysis and discussion, students will develop a deeper understanding of the prophetic voice in the biblical narrative and its significance for faith and practice today."
+  },
+  {
+    "code": "OTS 3100",
+    "subject": "OTS",
+    "number": 3100,
+    "title": "Psalms",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth study of the Book of Psalms, focusing on its historical, literary, and theological aspects. Students will explore the major themes, poetic structures, and the role of the Psalms in both personal and communal worship. The course will cover the various types of psalms, including hymns, laments, and thanksgiving psalms, and examine their significance in the biblical canon. Through critical analysis and interpretation, students will gain a deeper understanding of the Psalms' message and their relevance to contemporary faith and practice."
+  },
+  {
+    "code": "OTS 4100",
+    "subject": "OTS",
+    "number": 4100,
+    "title": "History of Hebrew Prophets I",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course is an exegetical study of the context and contents of selected passages of the writing prophets of Israel, and is designed to acquaint advanced students with representative spokesmen of both pre- and post-exilic eras.  An examination will be made of “call narrative,” Messianic prophecies, Servant Songs, Jeremiah’s Confessions and prophecies that relate to future events from the major and minor prophets."
+  },
+  {
+    "code": "OTS 4200",
+    "subject": "OTS",
+    "number": 4200,
+    "title": "History of Hebrew Prophets II",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course is a continuation of the exploration into the lives, messages, and historical contexts of the Hebrew prophets, focusing on the later prophetic books of the Hebrew Bible (Old Testament). Students will engage in an in-depth study of major and minor prophets such as Isaiah (Second and Third Isaiah), Jeremiah, Ezekiel, and the post-exilic prophets including Haggai, Zechariah, and Malachi. Emphasis will be placed on their theological themes, social critiques, and their influence on the development of Jewish thought and Western religious traditions."
+  },
+  {
+    "code": "OTS 5600",
+    "subject": "OTS",
+    "number": 5600,
+    "title": "Specialized Study in Old Testament",
+    "min_credits": 3,
+    "max_credits": 9,
+    "description": "This course offers an in-depth exploration of the Old Testament, focusing on its historical, cultural, and theological contexts. Students will engage with the major themes, literary structures, and key figures of the Old Testament, gaining a comprehensive understanding of its significance in the biblical canon. Through critical analysis and interpretation, students will explore the covenant relationship between God and His people, the prophetic messages, and the wisdom literature. This course aims to equip students with the knowledge and skills necessary for advanced theological study and ministry."
+  },
+  {
+    "code": "RE 100",
+    "subject": "RE",
+    "number": 100,
+    "title": "English Grammar I",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides a foundational understanding of English grammar, focusing on the basic principles and rules that govern the structure of the language. Students will explore topics such as parts of speech, sentence structure, punctuation, and common grammatical errors. Through practical exercises and assignments, students will develop the skills necessary to write clearly and accurately. By the end of the course, students will be equipped with the tools to understand and apply English grammar effectively in their writing."
+  },
+  {
+    "code": "RE 105",
+    "subject": "RE",
+    "number": 105,
+    "title": "English Grammar II",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course builds upon the foundational principles covered in English Grammar I, providing a more advanced understanding of English grammar. Students will explore complex grammatical structures, advanced sentence construction, and the nuances of syntax and semantics. Topics include verb tenses, clauses, modifiers, and punctuation. Through practical exercises and assignments, students will develop the skills necessary to write with greater accuracy and sophistication. By the end of the course, students will be equipped with the tools to master advanced English grammar and apply it effectively in their writing."
+  },
+  {
+    "code": "RE 301",
+    "subject": "RE",
+    "number": 301,
+    "title": "Practical Theology I (Bait of Satan)",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an in-depth exploration of the principles and practices of practical theology. Students will engage with the foundational aspects of ministry, including pastoral care, preaching, and church administration. The course will cover topics such as the role of the pastor, the development of effective sermons, and the management of church resources. Through practical exercises and case studies, students will develop the skills necessary to apply theological concepts in real-world ministry settings. By the end of the course, students will be equipped with the knowledge and tools to effectively serve in various pastoral roles."
+  },
+  {
+    "code": "RE 302",
+    "subject": "RE",
+    "number": 302,
+    "title": "Practical Theology II (Bait of Satan)",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course builds upon the foundational principles covered in Practical Theology I, providing an advanced exploration of the principles and practices of practical theology. Students will engage with more complex aspects of ministry, including advanced pastoral care, leadership development, and strategic church planning. The course will cover topics such as crisis intervention, conflict resolution, and the integration of theology and practice in various ministry contexts. Through practical exercises and case studies, students will develop the skills necessary to address the challenges of contemporary ministry effectively. By the end of the course, students will be equipped with the knowledge and tools to lead and serve in diverse pastoral roles with confidence and competence."
+  },
+  {
+    "code": "RE 509",
+    "subject": "RE",
+    "number": 509,
+    "title": "Pastoral Counseling I",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "Pastoral Counseling I is an introductory course designed to equip students with foundational skills and knowledge in the field of pastoral care and counseling. This course explores the principles and practices of pastoral counseling, emphasizing the integration of theological insights with psychological understanding. Students will learn to address the emotional, spiritual, and relational needs of individuals within a faith-based context. Key topics include active listening, empathy, ethical considerations, and the development of a pastoral identity. Through lectures, discussions, and practical exercises, students will gain the tools necessary to provide compassionate and effective pastoral care."
+  },
+  {
+    "code": "RE 511",
+    "subject": "RE",
+    "number": 511,
+    "title": "Pastoral Counseling II",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "Pastoral Counseling II is an advanced course designed to build upon the foundational skills and knowledge acquired in Pastoral Counseling I. This course delves deeper into the principles and practices of pastoral care and counseling, with an emphasis on advanced counseling techniques, crisis intervention, and the integration of theological and psychological perspectives. Students will explore complex pastoral issues, including grief and loss, family dynamics, and ethical dilemmas in counseling. Through lectures, case studies, and practical exercises, students will enhance their ability to provide compassionate and effective pastoral care. The course also emphasizes the development of a pastoral identity and the importance of self-care for counselors."
+  },
+  {
+    "code": "RE 512",
+    "subject": "RE",
+    "number": 512,
+    "title": "Pastoral Counseling III",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "Pastoral Counseling III is an advanced course designed to build upon the skills and knowledge acquired in Pastoral Counseling I and II. This course focuses on the integration of advanced counseling techniques, theological insights, and psychological principles to address complex pastoral issues. Students will explore topics such as trauma-informed care, family systems theory, and multicultural counseling within a pastoral context. The course emphasizes the development of advanced skills in crisis intervention, ethical decision-making, and reflective practice. Through lectures, case studies, and practical exercises, students will enhance their ability to provide compassionate and effective pastoral care. The course also includes a focus on self-care and the prevention of burnout for pastoral counselors."
+  },
+  {
+    "code": "RE 513",
+    "subject": "RE",
+    "number": 513,
+    "title": "Biblical Ethics I",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an in-depth exploration of ethical principles and moral decision-making as presented in the Bible. Students will examine the ethical teachings found in both the Old and New Testaments, focusing on how these principles can be applied to contemporary moral issues. Topics include the nature of good and evil, justice, mercy, and the role of the Ten Commandments and the teachings of Jesus in ethical reasoning. Through critical analysis and discussion, students will develop a deeper understanding of how biblical ethics can inform and guide their personal and professional lives."
+  },
+  {
+    "code": "RE 515",
+    "subject": "RE",
+    "number": 515,
+    "title": "Relationships 101",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides a foundational understanding of the principles and dynamics of healthy relationships. Students will explore various types of relationships, including family, friendships, romantic partnerships, and professional connections. Topics include communication skills, conflict resolution, emotional intelligence, and the impact of cultural and social factors on relationships. Through practical exercises and discussions, students will develop the skills necessary to build and maintain meaningful and positive relationships in their personal and professional lives."
+  },
+  {
+    "code": "RE 640",
+    "subject": "RE",
+    "number": 640,
+    "title": "Christian Living IV",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course covers Christian life issues that everyone who counsels should know."
+  },
+  {
+    "code": "RE 641",
+    "subject": "RE",
+    "number": 641,
+    "title": "Value-Packed Parenting",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an in-depth exploration of effective parenting strategies grounded in biblical principles. Students will learn how to nurture and guide children in a way that fosters their spiritual, emotional, and moral development. Topics include building strong family relationships, instilling values, discipline techniques, and creating a positive home environment. Through practical exercises and discussions, students will develop the skills necessary to raise children who are well-rounded and grounded in their faith. By the end of the course, students will be equipped with the knowledge and tools to implement value-packed parenting in their own families."
+  },
+  {
+    "code": "RE 642",
+    "subject": "RE",
+    "number": 642,
+    "title": "PTSD Counselor Training",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides comprehensive training for individuals seeking to become counselors specializing in Post-Traumatic Stress Disorder (PTSD). Students will explore the psychological, physiological, and social aspects of PTSD, gaining a deep understanding of its causes, symptoms, and effects. The course will cover evidence-based therapeutic approaches, including cognitive-behavioral therapy, trauma-focused therapy, and crisis intervention techniques. Through practical exercises, case studies, and supervised practice, students will develop the skills necessary to effectively support and counsel individuals experiencing PTSD. By the end of the course, students will be equipped with the knowledge and tools to provide compassionate and effective care for those affected by trauma."
+  },
+  {
+    "code": "RE 643",
+    "subject": "RE",
+    "number": 643,
+    "title": "Christian Living V",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "Continuation of Christian Living IV."
+  },
+  {
+    "code": "SOM 1100",
+    "subject": "SOM",
+    "number": 1100,
+    "title": "Old Testament Survey",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides a comprehensive overview of the Old Testament, focusing on its historical, literary, and theological aspects. Students will explore the major themes, key events, and significant figures within the Old Testament. The course will cover the structure and composition of the Old Testament books, the historical context of ancient Israel, and the development of key theological concepts. Through critical analysis and interpretation, students will gain a deeper understanding of the Old Testament's message and its relevance to contemporary faith and practice."
+  },
+  {
+    "code": "SOM 1200",
+    "subject": "SOM",
+    "number": 1200,
+    "title": "New Testament Survey",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides a comprehensive overview of the New Testament, focusing on its historical, literary, and theological aspects. Students will explore the major themes, key events, and significant figures within the New Testament. The course will cover the structure and composition of the New Testament books, the historical context of early Christianity, and the development of key theological concepts. Through critical analysis and interpretation, students will gain a deeper understanding of the New Testament's message and its relevance to contemporary faith and practice."
+  },
+  {
+    "code": "SSO 1200",
+    "subject": "SSO",
+    "number": 1200,
+    "title": "Introduction to Christian Education",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "Presents a historical survey of the development of religious education and a study of the various phases involved in the present Christian Education movement. Explains the place, principles, and program of educational work in the church, giving special attention to Sunday school work."
+  },
+  {
+    "code": "SSO 1300",
+    "subject": "SSO",
+    "number": 1300,
+    "title": "Early Childhood Development",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an in-depth understanding of the physical, cognitive, social, and emotional development of children from birth to age eight. Students will explore the major theories and research in early childhood development, as well as practical applications for working with young children in various settings. Topics include developmental milestones, the impact of family and culture, early childhood education practices, and strategies for supporting children's growth and learning. By the end of the course, students will be equipped with the knowledge and skills necessary to foster healthy development in young children."
+  },
+  {
+    "code": "SSO 2100",
+    "subject": "SSO",
+    "number": 2100,
+    "title": "Fundamental Mathematics",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides a comprehensive introduction to the basic principles and concepts of mathematics. Students will explore topics such as arithmetic, algebra, geometry, and basic statistics. The course is designed to build a strong foundation in mathematical reasoning and problem-solving skills. Through practical exercises and assignments, students will develop the ability to apply mathematical concepts to real-world situations. By the end of the course, students will be equipped with the knowledge and skills necessary to succeed in more advanced mathematics courses."
+  },
+  {
+    "code": "SSO 2200",
+    "subject": "SSO",
+    "number": 2200,
+    "title": "Curriculum Development",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course explores the principles and practices involved in designing effective curricula for educational settings. Students will learn how to develop, implement, and evaluate curricula that meet the diverse needs of learners. Topics include curriculum theory, instructional design, assessment strategies, and the integration of technology in curriculum development. By the end of the course, students will be equipped with the knowledge and skills necessary to create engaging and effective learning experiences."
+  },
+  {
+    "code": "SSO 2300",
+    "subject": "SSO",
+    "number": 2300,
+    "title": "Christian Education for Children",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course explores the principles, methods, and practices of Christian education specifically tailored for children. Students will examine the biblical foundations of teaching children, developmental characteristics of various age groups, and effective strategies for engaging young learners in faith formation. The course covers curriculum development, storytelling, interactive learning activities, and the role of the church and family in a child’s spiritual growth. Emphasis will be placed on creating age-appropriate lessons that nurture a child's understanding of Scripture, prayer, and Christian living."
+  },
+  {
+    "code": "SSO 2400",
+    "subject": "SSO",
+    "number": 2400,
+    "title": "Youth Ministries",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides a comprehensive understanding of the principles and practices involved in ministering to youth. Students will explore the unique challenges and opportunities of youth ministry, including the development of effective programs, leadership skills, and strategies for engaging young people in their faith. Topics include adolescent development, cultural influences, discipleship, and the role of the church in supporting youth. By the end of the course, students will be equipped with the knowledge and skills necessary to lead impactful youth ministries."
+  },
+  {
+    "code": "SSO 2500",
+    "subject": "SSO",
+    "number": 2500,
+    "title": "Leadership Development",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides a comprehensive understanding of the principles and practices involved in effective leadership. Students will explore various leadership theories, styles, and strategies, with a focus on developing the skills necessary to lead and inspire others. Topics include communication, decision-making, team building, conflict resolution, and ethical leadership. Through practical exercises and case studies, students will learn how to apply these concepts in real-world situations. By the end of the course, students will be equipped with the knowledge and skills necessary to become effective and impactful leaders."
+  },
+  {
+    "code": "SSO 3100",
+    "subject": "SSO",
+    "number": 3100,
+    "title": "Bible History & Geography",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers a comprehensive exploration of the historical and geographical contexts of the Bible. Students will delve into the significant events, places, and cultures that shaped the biblical narrative. The course will cover the major periods of biblical history, from the patriarchal era to the early church, and examine the geographical settings of key biblical events. Through maps, archaeological findings, and historical texts, students will gain a deeper understanding of the Bible's historical and geographical background, enhancing their interpretation and appreciation of the Scriptures."
+  },
+  {
+    "code": "SSO 3200",
+    "subject": "SSO",
+    "number": 3200,
+    "title": "Survey of Bible Customs",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an in-depth exploration of the customs and traditions found in the Bible. Students will examine the cultural, social, and religious practices of the ancient Near East and how they influenced the lives and beliefs of biblical figures. Topics include marriage and family customs, religious rituals, dietary laws, and social norms. Through critical analysis and interpretation, students will gain a deeper understanding of the historical and cultural context of the Bible, enhancing their ability to interpret and apply biblical teachings in contemporary settings."
+  },
+  {
+    "code": "SSO 3300",
+    "subject": "SSO",
+    "number": 3300,
+    "title": "Church History I",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth exploration of the history of the Christian church from its inception to the Reformation. Students will examine the major events, figures, and theological developments that shaped the early church and its growth through the centuries. Topics include the apostolic age, the development of church doctrine, the rise of monasticism, and the impact of the Roman Empire on Christianity. Through critical analysis and interpretation, students will gain a deeper understanding of the historical context and significance of the church's evolution, enhancing their appreciation of its role in shaping Western civilization."
+  },
+  {
+    "code": "SSO 3400",
+    "subject": "SSO",
+    "number": 3400,
+    "title": "Church History II",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course offers an in-depth exploration of the history of the Christian church from the Reformation to the modern era. Students will examine the major events, figures, and theological developments that shaped the church during this period. Topics include the Protestant Reformation, the rise of denominationalism, the impact of the Enlightenment, and the global expansion of Christianity. Through critical analysis and interpretation, students will gain a deeper understanding of the historical context and significance of the church's evolution, enhancing their appreciation of its role in shaping contemporary society."
+  },
+  {
+    "code": "SSO 3500",
+    "subject": "SSO",
+    "number": 3500,
+    "title": "Christian Education Administration",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an in-depth exploration of the principles and practices of effective administration within Christian educational settings, including churches, schools, and nonprofit organizations. Students will examine the biblical foundations of leadership, organizational structure, strategic planning, financial stewardship, and program development. Emphasis will be placed on key administrative functions such as curriculum planning, volunteer management, conflict resolution, and legal and ethical considerations in Christian education."
+  },
+  {
+    "code": "SSO 4100",
+    "subject": "SSO",
+    "number": 4100,
+    "title": "Philosophy of Christian Education",
+    "min_credits": 3,
+    "max_credits": 3,
+    "description": "This course provides an in-depth exploration of the principles and practices that underpin Christian education. Students will examine the fundamental truths found in the Holy Scriptures and their application to the training and equipping of individuals for ministry. The course will cover the historical and theological foundations of Christian education, the role of the Bible as the core of the curriculum, and the importance of a holistic approach to education that addresses the spiritual, intellectual, and moral development of individuals. By the end of the course, students will be equipped with the knowledge and skills necessary to develop and implement effective Christian education programs."
+  },
+  {
+    "code": "SSO 6600",
+    "subject": "SSO",
+    "number": 6600,
+    "title": "Specialized Study in Social Science",
+    "min_credits": 3,
+    "max_credits": 9,
+    "description": "This course offers an in-depth exploration of various social science disciplines, including sociology, psychology, anthropology, and political science. Students will engage with key theories, research methods, and contemporary issues within these fields. The course aims to provide a comprehensive understanding of human behavior, social structures, and cultural dynamics. Through critical analysis and practical applications, students will develop the skills necessary to conduct research, analyze data, and address social issues effectively. By the end of the course, students will be equipped with the knowledge and tools to pursue advanced studies or careers in social science."
+  }
+]
