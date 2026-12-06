@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+  <p>Your roles: {% for role in user.role_names %}<span class="tag">{{ role }}</span>{% empty %}none yet. Ask the Administrator to assign one.{% endfor %}</p>
+  {% if user.is_staff %}<p><a href="{% url 'admin:index' %}">Open the staff screens</a> to manage students, programs, courses and terms.</p>{% endif %}
+</section>
+
+{% if student %}
+<section class="card">
+  <h2>Your student record</h2>
+  <p>Student number: <strong>{{ student.student_number }}</strong> · Status: {{ student.get_status_display }}</p>
+  {% if student.advisor %}<p>Advisor: {{ student.advisor.get_full_name|default:student.advisor.username }}</p>{% endif %}
+  <h3>Programs</h3>
+  <table>
+    <thead><tr><th>Program</th><th>Status</th><th>Started</th></tr></thead>
+    <tbody>
+    {% for e in enrollments %}
+      <tr><td>{{ e.program.name }}</td><td>{{ e.get_status_display }}</td><td>{{ e.start_term|default:e.started_on|default:"-" }}</td></tr>
+    {% empty %}
+      <tr><td colspan="3">No programs yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{% if upcoming_terms %}
+<section class="card">
+  <h2>Term calendar</h2>
+  <table>
+    <thead><tr><th>Term</th><th>First class</th><th>Last day to drop</th><th>Last day to withdraw</th><th>Term ends</th></tr></thead>
+    <tbody>
+    {% for t in upcoming_terms %}
+      <tr><td>{{ t }}</td><td>{{ t.first_class_date|date:"M j, Y" }}</td><td>{{ t.drop_deadline|date:"M j, Y" }}</td><td>{{ t.withdraw_deadline|date:"M j, Y" }}</td><td>{{ t.end_date|date:"M j, Y" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}
