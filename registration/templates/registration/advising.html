@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Approve registrations · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Registrations waiting for approval</h1>
+  <table>
+    <thead><tr><th>Student</th><th>Course</th><th>Term load</th><th>Checks</th><th>Decision</th></tr></thead>
+    <tbody>
+    {% for row in rows %}{% with r=row.registration %}
+      <tr>
+        <td>{{ r.student.user.get_full_name|default:r.student.user.username }}<br><small>{{ r.student.student_number }}</small></td>
+        <td>{{ r.section.course.code }}-{{ r.section.section_code }} {{ r.section.course.title }}<br><small>{{ r.section.term }} · requested {{ r.requested_on|date:"M j" }}{% if r.is_audit %} · audit{% endif %}{% if r.is_retake %} · retake{% endif %}</small></td>
+        <td>{{ row.term_credits }} cr</td>
+        <td>{% for p in row.missing %}<span class="error">Missing: {{ p }}</span><br>{% empty %}OK{% endfor %}</td>
+        <td>
+          <form method="post">{% csrf_token %}
+            <input type="hidden" name="registration" value="{{ r.pk }}">
+            {% if r.section.course.is_variable_credit %}
+            <label>Credits <select name="credits">{% for n in row.credit_options %}<option value="{{ n }}" {% if n == r.credits %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+            {% endif %}
+            <input type="text" name="note" placeholder="Note to student (optional)">
+            <button type="submit" name="action" value="approve">Approve</button>
+            <button type="submit" name="action" value="deny" class="secondary">Turn down</button>
+          </form>
+        </td>
+      </tr>
+    {% endwith %}{% empty %}
+      <tr><td colspan="5">Nothing is waiting.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

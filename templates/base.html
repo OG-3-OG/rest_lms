@@ -11,13 +11,16 @@
     <a class="brand" href="{% url 'home' %}">Redeeming Love School of Theology</a>
     {% if user.is_authenticated %}
       <nav>
+        {% if user.student %}<a href="{% url 'registration:home' %}">Register</a><a href="{% url 'billing:account' %}">My account</a>{% endif %}
+        {% if perms.registration.approve_registration or perms.registration.approve_any_registration %}<a href="{% url 'registration:advising' %}">Approvals</a>{% endif %}
+        {% if perms.registration.decide_drop %}<a href="{% url 'registration:drops' %}">Drop requests</a>{% endif %}
         {% if user.is_staff %}<a href="{% url 'admin:index' %}">Staff screens</a>{% endif %}
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="link">Sign out</button></form>
       </nav>
     {% endif %}
   </header>
   <main>
-    {% if messages %}{% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}{% endif %}
+    {% if messages %}{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}{% endif %}
     {% block content %}{% endblock %}
   </main>
 </body>

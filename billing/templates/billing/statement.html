@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Account statement · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Account statement</h1>
+  <p>{{ student.user.get_full_name|default:student.user.username }} · {{ student.student_number }} · {{ today|date:"M j, Y" }}</p>
+  <table class="summary">
+    <tr><th>Balance</th><td><strong>{% if balance < 0 %}Credit ${{ balance|floatformat:2|cut:"-" }}{% else %}${{ balance|floatformat:2 }}{% endif %}</strong></td></tr>
+    <tr><th>Due now</th><td>${{ due_now|floatformat:2 }}</td></tr>
+    {% if past_due %}<tr><th>Past due</th><td class="error">${{ past_due|floatformat:2 }}</td></tr>{% endif %}
+    {% if next_installment %}<tr><th>Next payment</th><td>${{ next_installment.1|floatformat:2 }} due {{ next_installment.0|date:"M j, Y" }}</td></tr>{% endif %}
+  </table>
+  {% if financial_hold %}<p class="error">Financial hold: grades, transcripts, final exams and diplomas are held until the past-due balance is paid.</p>{% endif %}
+
+  {% if not staff_view and balance > 0 %}
+    {% if online_payments %}
+    <form method="post" action="{% url 'billing:pay' %}" class="inline">{% csrf_token %}
+      <label for="amount">Pay by card $</label>
+      <input type="number" step="0.01" min="1" max="{{ balance|floatformat:2 }}" name="amount" id="amount" value="{% if due_now %}{{ due_now|floatformat:2 }}{% else %}{{ balance|floatformat:2 }}{% endif %}">
+      <button type="submit">Pay online</button>
+    </form>
+    {% else %}
+    <p>To pay, contact the Business Office (cash, check or card).</p>
+    {% endif %}
+  {% endif %}
+
+  {% if not staff_view %}{% for t in plan_terms %}
+  <form method="post" action="{% url 'billing:plan' t.pk %}" class="inline">{% csrf_token %}
+    <button type="submit" class="secondary">Pay {{ t }} in {{ installments }} monthly payments</button>
+  </form>
+  {% endfor %}{% endif %}
+  {% for term_id, plan in plans.items %}<p class="muted">{{ plan.term }}: monthly plan, payments due {% for d in plan.due_dates %}{{ d|date:"M j" }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endfor %}
+</section>
+
+<section class="card">
+  <h2>Activity{% if term %} for {{ term }}{% endif %}</h2>
+  {% if terms %}
+  <p>Show:
+    <a href="?">All</a>{% for t in terms %} · <a href="?term={{ t.pk }}">{{ t }}</a>{% endfor %}
+  </p>
+  {% endif %}
+  <table>
+    <thead><tr><th>Date</th><th>Description</th><th>Term</th><th class="num">Charges</th><th class="num">Credits</th><th class="num">Balance</th></tr></thead>
+    <tbody>
+    {% for line in lines %}
+      <tr>
+        <td>{{ line.entry.posted_on|date:"M j, Y" }}</td>
+        <td>{{ line.entry.description }}{% if line.entry.reference %} <small>({{ line.entry.reference }})</small>{% endif %}</td>
+        <td>{{ line.entry.term|default:"" }}</td>
+        <td class="num">{% if line.entry.amount > 0 %}${{ line.entry.amount|floatformat:2 }}{% endif %}</td>
+        <td class="num">{% if line.entry.amount < 0 %}${{ line.entry.amount|floatformat:2|cut:"-" }}{% endif %}</td>
+        <td class="num">${{ line.running_balance|floatformat:2 }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6">No activity yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">{% if term %}The balance column counts only {{ term }} activity. {% endif %}Tuition refunds: 100% within 7 days of registering, 50% within 30 days, none after. Application and transfer evaluation fees are not refundable. <a href="javascript:window.print()">Print</a></p>
+</section>
+{% endblock %}

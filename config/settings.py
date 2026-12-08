@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     "accounts",
     "academics",
     "students",
+    "registration",
+    "billing",
 ]
 
 MIDDLEWARE = [
@@ -129,3 +131,10 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", "0"))
     SECURE_CONTENT_TYPE_NOSNIFF = True
+
+
+# Stripe card payments (see billing/stripe_gateway.py and the README).
+# Leave the keys blank to turn online payments off; the Business Office can still record payments.
+STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
+STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
+STRIPE_CURRENCY = os.environ.get("STRIPE_CURRENCY", "usd")

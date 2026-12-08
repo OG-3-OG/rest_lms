@@ -51,3 +51,34 @@ class LoginTests(TestCase):
         self.assertEqual(self.client.get(reverse("admin:students_student_changelist")).status_code, 200)
         # The Dean can view students but not delete them.
         self.assertEqual(self.client.get(reverse("admin:students_student_add")).status_code, 403)
+
+
+class StaffScreenTests(TestCase):
+    """Every staff screen opens for a superuser (catches broken admin settings)."""
+
+    def test_admin_pages_open(self):
+        from django.contrib import admin
+
+        self.client.force_login(User.objects.create_superuser("root", password="a-long-test-password"))
+        for model, model_admin in admin.site._registry.items():
+            info = (model._meta.app_label, model._meta.model_name)
+            for view in ("changelist", "add"):
+                if view == "add" and not model_admin.has_add_permission(type("R", (), {"user": User.objects.get(username="root")})()):
+                    continue
+                response = self.client.get(reverse(f"admin:{info[0]}_{info[1]}_{view}"), follow=True)
+                self.assertEqual(response.status_code, 200, f"{info} {view}")
+
+    def test_phase2_role_permissions(self):
+        dean = User.objects.create_user("d", password="a-long-test-password")
+        dean.groups.add(Group.objects.get(name=roles.DEAN))
+        advisor = User.objects.create_user("a", password="a-long-test-password")
+        advisor.groups.add(Group.objects.get(name=roles.ADVISOR))
+        bursar = User.objects.create_user("b", password="a-long-test-password")
+        bursar.groups.add(Group.objects.get(name=roles.BUSINESS_OFFICE))
+        self.assertTrue(dean.has_perm("registration.decide_drop"))
+        self.assertTrue(dean.has_perm("registration.add_override"))
+        self.assertTrue(advisor.has_perm("registration.approve_registration"))
+        self.assertFalse(advisor.has_perm("registration.decide_drop"))
+        self.assertTrue(bursar.has_perm("billing.add_accountentry"))
+        self.assertFalse(bursar.has_perm("billing.change_accountentry"))
+        self.assertFalse(advisor.has_perm("billing.view_accountentry"))

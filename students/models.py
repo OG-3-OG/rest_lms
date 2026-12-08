@@ -83,3 +83,35 @@ class ProgramEnrollment(models.Model):
 
     def __str__(self):
         return f"{self.student} - {self.program} ({self.get_status_display()})"
+
+
+class TransferCredit(models.Model):
+    """
+    Credit accepted from another school, or life-experience credit (grade S).
+    Counts toward the student's total credits (which sets the tuition rate)
+    and can meet prerequisites. Never counted in the RLST GPA.
+    """
+
+    class Grade(models.TextChoices):
+        A = "A", "A"
+        B = "B", "B"
+        C = "C", "C"
+        S = "S", "S (life experience / pass)"
+
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="transfer_credits")
+    institution = models.CharField(max_length=200, help_text='School name, or "Life experience".')
+    description = models.CharField(max_length=200, blank=True, help_text="Course title at the other school.")
+    course = models.ForeignKey(
+        "academics.Course", on_delete=models.PROTECT, null=True, blank=True, related_name="+",
+        help_text="The RLST course it counts as (blank = general elective credit; CLE 400/500/600 for life experience).",
+    )
+    credits = models.PositiveIntegerField()
+    grade = models.CharField(max_length=1, choices=Grade.choices, help_text="Only C or better transfers.")
+    accepted_on = models.DateField()
+
+    class Meta:
+        ordering = ["student", "accepted_on"]
+
+    def __str__(self):
+        what = self.course.code if self.course else self.description or "credit"
+        return f"{self.student}: {self.credits} cr {what} from {self.institution}"
