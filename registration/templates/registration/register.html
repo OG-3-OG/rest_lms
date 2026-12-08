@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Register for courses · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Register for courses</h1>
+  {% if terms %}
+  <form method="get" class="inline">
+    <label for="term">Term</label>
+    <select name="term" id="term" onchange="this.form.submit()">
+      {% for t in terms %}<option value="{{ t.pk }}" {% if t == term %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+    <noscript><button type="submit">Show</button></noscript>
+  </form>
+  {% endif %}
+  {% if term %}
+  <p class="muted">
+    First class {{ term.first_class_date|date:"M j" }}.
+    {% if term.registration_night %}Registration night {{ term.registration_night|date:"M j" }} (late fee after that). {% endif %}
+    Registration closes {{ term.late_registration_deadline|date:"M j" }}.
+    Withdraw with WP/WF through {{ term.withdraw_deadline|date:"M j" }}.
+  </p>
+  {% else %}
+  <p>No terms are open for registration yet.</p>
+  {% endif %}
+  {% for hold in holds %}<p class="error">Hold: {{ hold.get_kind_display }}: {{ hold.reason }}</p>{% endfor %}
+  {% if past_due %}<p class="error">Past-due balance: ${{ past_due }}. <a href="{% url 'billing:account' %}">Pay now</a>.</p>{% endif %}
+</section>
+
+{% if term %}
+<section class="card">
+  <h2>Your courses for {{ term }}</h2>
+  <table>
+    <thead><tr><th>Course</th><th>Credits</th><th>Status</th><th>Class</th><th></th></tr></thead>
+    <tbody>
+    {% for r in my_registrations %}
+      <tr>
+        <td>{{ r.section.course.code }}-{{ r.section.section_code }} {{ r.section.course.title }}{% if r.is_audit %} <span class="tag">Audit</span>{% endif %}{% if r.is_retake %} <span class="tag">Retake</span>{% endif %}</td>
+        <td>{{ r.credits }}</td>
+        <td>{{ r.get_status_display }}{% if r.grade %} ({{ r.grade }}){% endif %}{% if r.drop_pending %}<br><small>Drop requested {{ r.drop_requested_on|date:"M j" }}, waiting for the Dean</small>{% endif %}{% if r.advisor_note %}<br><small>Advisor: {{ r.advisor_note }}</small>{% endif %}</td>
+        <td>
+          {% if r.status == "registered" %}
+            {{ r.section.meeting_days }} {{ r.section.meeting_time }}{% if r.section.room %}, {{ r.section.room }}{% endif %}
+            {% if r.section.zoom_url %}<br><a href="{{ r.section.zoom_url }}" target="_blank" rel="noopener">Join on Zoom</a>{% if r.section.zoom_meeting_id %} <small>ID {{ r.section.zoom_meeting_id }}{% if r.section.zoom_passcode %}, passcode {{ r.section.zoom_passcode }}{% endif %}</small>{% endif %}{% endif %}
+          {% endif %}
+        </td>
+        <td>
+          {% if r.status == "pending" or r.status == "registered" and not r.drop_pending and not r.grade %}
+          <form method="post" action="{% url 'registration:drop' r.pk %}">{% csrf_token %}
+            {% if r.status == "registered" %}<input type="text" name="reason" placeholder="Reason (optional)">{% endif %}
+            <button type="submit" class="secondary">{% if r.status == "pending" %}Cancel request{% else %}Drop{% endif %}</button>
+          </form>
+          {% if today <= term.drop_deadline and r.section.allow_audit %}
+          <form method="post" action="{% url 'registration:audit' r.pk %}">{% csrf_token %}
+            <button type="submit" class="secondary">{% if r.is_audit %}Change to credit{% else %}Change to audit{% endif %}</button>
+          </form>
+          {% endif %}
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">None yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if settings.require_advisor_approval %}<p class="muted">Your advisor approves each course before you are registered. Tuition is charged when it is approved.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Courses offered</h2>
+  <table>
+    <thead><tr><th>Course</th><th>When</th><th>Instructor</th><th>Seats</th><th>Register</th></tr></thead>
+    <tbody>
+    {% for s in sections %}
+      <tr>
+        <td><strong>{{ s.course.code }}-{{ s.section_code }}</strong> {{ s.course.title }}<br><small>{{ s.course.credits_display }} credits · {{ s.get_delivery_display }}</small></td>
+        <td>{{ s.meeting_days }} {{ s.meeting_time }}</td>
+        <td>{{ s.instructor.get_full_name|default:"TBA" }}</td>
+        <td>{% if s.capacity is None %}Open{% else %}{{ s.seats_left }} left{% endif %}</td>
+        <td>
+          <form method="post">{% csrf_token %}
+            <input type="hidden" name="section" value="{{ s.pk }}">
+            {% if s.course.is_variable_credit %}
+              <select name="credits" aria-label="Credits">{% for n in s.credit_options %}<option value="{{ n }}">{{ n }} cr</option>{% endfor %}</select>
+            {% endif %}
+            {% if s.allow_audit %}<label class="inline"><input type="checkbox" name="audit" value="1"> Audit</label>{% endif %}
+            <button type="submit">Register</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">No courses are listed for this term yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Drop requests · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Drop and withdrawal requests</h1>
+  <p class="muted">Week 1 drops leave no record. Weeks 2-6 are withdrawals with WP or WF. After week 6 the grade is F unless you allow WP/WF for extenuating circumstances. Tuition is refunded by the days between registering and the request.</p>
+  <table>
+    <thead><tr><th>Student</th><th>Course</th><th>Requested</th><th>Result</th><th>Decision</th></tr></thead>
+    <tbody>
+    {% for row in rows %}{% with r=row.registration %}
+      <tr>
+        <td>{{ r.student.user.get_full_name|default:r.student.user.username }}<br><small>{{ r.student.student_number }}</small></td>
+        <td>{{ r.section.course.code }} {{ r.section.course.title }}<br><small>{{ r.section.term }}</small></td>
+        <td>{{ r.drop_requested_on|date:"M j" }}{% if r.drop_reason %}<br><small>{{ r.drop_reason }}</small>{% endif %}</td>
+        <td>{% if row.outcome == "drop" %}Drop, no record{% elif row.outcome == "withdraw" %}Withdrawal (WP/WF){% else %}After week 6 (F){% endif %}<br><small>{{ row.refund_percent }}% tuition refund</small></td>
+        <td>
+          <form method="post">{% csrf_token %}
+            <input type="hidden" name="registration" value="{{ r.pk }}">
+            {% if row.outcome != "drop" %}
+            <select name="grade" aria-label="Grade">
+              {% if row.outcome == "late_withdraw" %}<option value="F">F</option>{% endif %}
+              <option value="WP">WP</option><option value="WF">WF</option>
+            </select>
+            {% endif %}
+            <button type="submit" name="action" value="approve">Approve</button>
+            <button type="submit" name="action" value="reject" class="secondary">Turn down</button>
+          </form>
+        </td>
+      </tr>
+    {% endwith %}{% empty %}
+      <tr><td colspan="5">No requests are waiting.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

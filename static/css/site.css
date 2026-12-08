@@ -18,3 +18,16 @@ th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(
 .tag { display: inline-block; background: #ede7f6; color: var(--brand); border-radius: 999px; padding: 0 0.6rem; margin-right: 0.25rem; font-size: 0.9rem; }
 .error { color: #b42318; }
 .message { background: #e6f4ea; padding: 0.5rem 1rem; border-radius: 4px; }
+.muted { color: var(--muted); }
+.inline { display: inline-flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0.5rem 0; }
+.inline label { margin: 0; }
+.inline button, td form button { margin-top: 0; }
+td form { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; margin: 0.2rem 0; }
+td input[type=text] { width: auto; }
+select, input[type=number] { padding: 0.4rem; border: 1px solid var(--line); border-radius: 4px; font-size: 1rem; }
+button.secondary { background: #fff; color: var(--brand); border: 1px solid var(--brand); }
+.num { text-align: right; }
+table.summary { width: auto; }
+.message.error { background: #fdecea; color: #b42318; }
+.message.warning { background: #fff4e5; color: #8a4b00; }
+@media print { .site-header, form, button { display: none; } main { margin: 0; } }

@@ -16,8 +16,12 @@ from django.db import transaction
 
 from accounts import roles
 from accounts.models import User
-from academics.models import Program, Term
+from academics.models import Course, Program, Term
+from registration.models import Section
 from students.models import ProgramEnrollment, Student
+
+# (course, meeting day) for the sample sections in each demo term.
+DEMO_SECTIONS = [("BTH 1200", "Monday"), ("BTH 1300", "Tuesday"), ("NTS 1300", "Thursday"), ("BTH 2200", "Monday")]
 
 DEMO_PASSWORD = "rlst-demo-2026"
 
@@ -32,7 +36,7 @@ DEMO_USERS = [
 
 
 class Command(BaseCommand):
-    help = "Create demo users (one per role), a sample term and a sample student. Development only."
+    help = "Create demo users (one per role), sample terms with sections, and a sample student. Development only."
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -56,6 +60,20 @@ class Command(BaseCommand):
             season=Term.Season.WINTER, year=2026,
             defaults={"first_class_date": date(2026, 12, 7), "registration_night": date(2026, 12, 3)},
         )
+
+        spring, _ = Term.objects.get_or_create(
+            season=Term.Season.SPRING, year=2027,
+            defaults={"first_class_date": date(2027, 3, 29), "registration_night": date(2027, 3, 25)},
+        )
+        for demo_term in (term, spring):
+            for code, day in DEMO_SECTIONS:
+                Section.objects.get_or_create(
+                    course=Course.objects.get(code=code), term=demo_term, section_code="A",
+                    defaults={
+                        "instructor": users[roles.INSTRUCTOR], "meeting_days": day, "meeting_time": "7:00-9:30 PM",
+                        "room": "Room 1", "zoom_url": "https://zoom.us/j/0000000000", "capacity": 25,
+                    },
+                )
 
         student, _ = Student.objects.get_or_create(
             user=users[roles.STUDENT],

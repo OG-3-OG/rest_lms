@@ -1,12 +1,19 @@
 from django.contrib import admin
 
-from .models import ProgramEnrollment, Student
+from .models import ProgramEnrollment, Student, TransferCredit
 
 
 class ProgramEnrollmentInline(admin.TabularInline):
     model = ProgramEnrollment
     extra = 0
     fields = ("program", "status", "start_term", "started_on", "completed_on")
+
+
+class TransferCreditInline(admin.TabularInline):
+    model = TransferCredit
+    extra = 0
+    fields = ("institution", "description", "course", "credits", "grade", "accepted_on")
+    autocomplete_fields = ("course",)
 
 
 @admin.register(Student)
@@ -16,7 +23,7 @@ class StudentAdmin(admin.ModelAdmin):
     search_fields = ("student_number", "user__first_name", "user__last_name", "user__email", "user__username")
     autocomplete_fields = ("user",)
     readonly_fields = ("student_number", "created_at", "updated_at")
-    inlines = [ProgramEnrollmentInline]
+    inlines = [ProgramEnrollmentInline, TransferCreditInline]
     fieldsets = (
         (None, {"fields": ("user", "student_number", "status", "advisor")}),
         ("Personal", {"fields": ("date_of_birth", "address")}),

@@ -7,6 +7,8 @@ urlpatterns = [
     path("", home, name="home"),
     # Sign in, sign out and password reset pages: /accounts/login/, /accounts/logout/ ...
     path("accounts/", include("django.contrib.auth.urls")),
+    path("register/", include("registration.urls")),
+    path("account/", include("billing.urls")),
     # Staff screens.
     path("admin/", admin.site.urls),
 ]
