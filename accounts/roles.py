@@ -48,17 +48,30 @@ REGISTRATION_SETTINGS = [("registration", "registrationsettings")]
 LEDGER = [("billing", "accountentry"), ("billing", "paymentplan"), ("billing", "payout")]
 PRICE_TABLES = [("billing", "tuitionband"), ("billing", "feetype"), ("billing", "refundtier"), ("billing", "billingsettings")]
 ONLINE_PAYMENTS = [("billing", "onlinepayment")]
+TEACHING_RECORDS = [
+    ("teaching", m) for m in (
+        "coursepage", "announcement", "material", "assignment", "submission", "classsession",
+        "attendance", "attendanceflag", "finalgradesubmission", "gradechange", "incomplete",
+    )
+]
+TEACHING_SETTINGS = [("teaching", "teachingsettings")]
 ALL_ACTIONS = ["add", "change", "delete", "view"]
 
 APPROVE_ADVISEES = "registration.approve_registration"
 APPROVE_ANY = "registration.approve_any_registration"
 DECIDE_DROPS = "registration.decide_drop"
+MANAGE_ANY_SECTION = "teaching.manage_any_section"     # run any section's course page, gradebook and attendance
+CHANGE_FINAL_GRADE = "teaching.change_final_grade"     # change a submitted grade; extend an Incomplete
+VIEW_ATTENDANCE_FLAGS = "teaching.view_attendance_flags"
+REOPEN_FINAL_GRADES = "teaching.delete_finalgradesubmission"
 
 # "app_label.codename" permission strings for each role.
 ROLE_PERMISSIONS = {
-    # Manages records day to day: sections, registrations (grades until Phase 3), holds.
+    # Manages records day to day: sections, registrations, holds, course pages; can correct grades.
     ADMINISTRATOR: (
         _perms(ACADEMIC_MODELS + STUDENT_MODELS + SECTION + HOLD, ALL_ACTIONS)
+        + _perms(TEACHING_RECORDS + TEACHING_SETTINGS, ["view"])
+        + [MANAGE_ANY_SECTION, CHANGE_FINAL_GRADE, VIEW_ATTENDANCE_FLAGS, REOPEN_FINAL_GRADES]
         + _perms([("accounts", "user")], ["add", "change", "view"])
         + _perms(REGISTRATION, ["change", "view"])
         + _perms(OVERRIDE + REGISTRATION_SETTINGS + LEDGER + PRICE_TABLES + ONLINE_PAYMENTS, ["view"])
@@ -74,13 +87,20 @@ ROLE_PERMISSIONS = {
         + _perms(OVERRIDE, ALL_ACTIONS)
         + _perms(REGISTRATION_SETTINGS, ["change", "view"])
         + [APPROVE_ANY, DECIDE_DROPS]
+        # Teaching: oversees every section, changes submitted grades, extends Incompletes,
+        # reviews attendance flags and sets the grade scale and attendance rules.
+        + _perms(TEACHING_RECORDS, ["view"])
+        + _perms(TEACHING_SETTINGS, ["change", "view"])
+        + [MANAGE_ANY_SECTION, CHANGE_FINAL_GRADE, VIEW_ATTENDANCE_FLAGS, REOPEN_FINAL_GRADES]
     ),
     # Looks up students and approves their advisees' registrations.
     ADVISOR: (
         _perms(ACADEMIC_MODELS + STUDENT_MODELS + SECTION + REGISTRATION + HOLD, ["view"])
         + [APPROVE_ADVISEES]
     ),
-    # Sees the course catalog, terms and section rosters. Grades come in Phase 3.
+    # Sees the course catalog, terms and section rosters. Runs their own sections on the
+    # course pages (/courses/): syllabus, materials, assignments, gradebook, attendance, final grades.
+    # That needs no permission here: the course pages check that they teach the section.
     INSTRUCTOR: _perms(ACADEMIC_MODELS + SECTION + REGISTRATION, ["view"]),
     # Runs student accounts: fees, payments, refunds, payment plans, prices, financial holds.
     BUSINESS_OFFICE: (

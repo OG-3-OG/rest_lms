@@ -8,6 +8,10 @@ import sys
 def main():
     """Run administrative tasks."""
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+    # First run on a new computer: make a .env settings file from .env.example.
+    from config.local_env import ensure_env_file
+
+    ensure_env_file()
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

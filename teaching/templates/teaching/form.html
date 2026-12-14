@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · RLST{% endblock %}
+{% block content %}
+{% include "teaching/_section_nav.html" %}
+<section class="card">
+  <h1>{{ title }}</h1>
+  <form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %} class="stacked">{% csrf_token %}
+    {% for form in forms %}{{ form.as_div }}{% endfor %}
+    <button type="submit">Save</button>
+    <a href="{% url 'teaching:course' section.pk %}" class="cancel">Cancel</a>
+  </form>
+</section>
+{% endblock %}

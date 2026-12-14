@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Gradebook · {{ section.course.code }} · RLST{% endblock %}
+{% block content %}
+{% include "teaching/_section_nav.html" %}
+<section class="card wide">
+  <h1>Gradebook</h1>
+  <p class="muted">Click an assignment to enter scores and feedback. Percents round to the nearest whole number
+     (A {{ settings.a_min }}+, B {{ settings.b_min }}+, C {{ settings.c_min }}+, D {{ settings.d_min }}+, F below).
+     Work with no score yet is left out of the percent, so enter 0 for missing work.
+     {% if categories %}Weighted by category ({{ weights_total|floatformat:"-2" }}% in total).{% else %}Graded by total points.{% endif %}</p>
+  <p><a href="{% url 'teaching:assignment_new' section.pk %}">New assignment</a> · <a href="{% url 'teaching:categories' section.pk %}">Categories and weights</a> · <a href="?format=csv">Download as a spreadsheet (CSV)</a></p>
+  <div class="scroll">
+  <table class="grid">
+    <thead><tr><th>Student</th>
+      {% for a in assignments %}<th><a href="{% url 'teaching:assignment' section.pk a.pk %}">{{ a.title }}</a><br><small>{{ a.points|floatformat:"-2" }} pts{% if a.category %} · {{ a.category.name }}{% endif %}{% if not a.is_published %} · hidden{% endif %}</small></th>{% endfor %}
+      <th>Percent</th><th>Letter</th><th>Final</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr><td>{{ row.registration.student.user.get_full_name|default:row.registration.student }}{% if row.registration.is_audit %} <span class="tag">Audit</span>{% endif %}</td>
+        {% for c in row.cells %}<td class="num">{% if c.is_excused %}EX{% elif c.score is not None %}{{ c.score|floatformat:"-2" }}{% elif c.is_submitted %}<span class="tag">To grade</span>{% else %}-{% endif %}</td>{% endfor %}
+        <td class="num">{% if row.grade.percent is not None %}{{ row.grade.percent }}%{% else %}-{% endif %}</td>
+        <td>{{ row.grade.letter|default:"-" }}</td>
+        <td>{{ row.registration.grade|default:"-" }}</td></tr>
+    {% empty %}<tr><td colspan="99" class="muted">No students are registered.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p><a href="{% url 'teaching:final_grades' section.pk %}">{% if grades_submitted %}See the final grades{% else %}Submit final grades{% endif %}</a></p>
+</section>
+{% endblock %}

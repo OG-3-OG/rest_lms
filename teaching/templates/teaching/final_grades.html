@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Final grades · {{ section.course.code }} · RLST{% endblock %}
+{% block content %}
+{% include "teaching/_section_nav.html" %}
+<section class="card">
+  <h1>Final grades</h1>
+  {% if submitted %}
+    <p>Submitted {{ submission.submitted_at|date:"M j, Y g:i A" }}{% if submission.submitted_by %} by {{ submission.submitted_by.get_full_name|default:submission.submitted_by.username }}{% endif %}.
+    {% if not can_change %}To change a grade, ask the Academic Dean.{% endif %}</p>
+  {% else %}
+    <p>Each grade is filled in from the gradebook. Change any you need to, then submit them all at once.
+       Audit students get AU. For an Incomplete (I), choose the grade earned so far: it becomes the final grade
+       if the work isn't finished within 2 weeks after the term ends (unless the Dean extends it).
+       After you submit, only the Dean can change a grade.</p>
+  {% endif %}
+  <form method="post">{% csrf_token %}
+  <table>
+    <thead><tr><th>Student</th><th>Percent</th><th>Absences flag</th><th>Final grade</th>{% if not submitted %}<th>If Incomplete: earned so far</th>{% endif %}{% if submitted and can_change %}<th></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for row in rows %}
+      {% with reg=row.registration %}
+      <tr>
+        <td>{{ reg.student.user.get_full_name|default:reg.student }}<br><small class="muted">{{ reg.student.student_number }}</small></td>
+        <td>{% if row.grade.percent is not None %}{{ row.grade.percent }}% ({{ row.grade.letter }}){% else %}-{% endif %}{% if row.grade.ungraded %}<br><small class="muted">{{ row.grade.ungraded }} not graded</small>{% endif %}</td>
+        <td>{% if row.flag %}<span class="error">{{ row.flag.absences }} absences</span>{% endif %}</td>
+        {% if submitted %}
+          <td><strong>{{ reg.grade|default:"-" }}</strong></td>
+          {% if can_change %}<td><a href="{% url 'teaching:change_grade' reg.pk %}">Change</a></td>{% endif %}
+        {% elif reg.is_audit %}
+          <td>AU</td><td></td>
+        {% else %}
+          <td><select name="r{{ reg.id }}-grade" aria-label="Final grade">
+            <option value="">Choose</option>
+            {% for g in choices %}<option value="{{ g }}" {% if row.chosen == g or not row.chosen and row.suggested == g %}selected{% endif %}>{{ g }}</option>{% endfor %}
+          </select></td>
+          <td><select name="r{{ reg.id }}-earned" aria-label="Grade earned so far"><option value="">-</option>{% for g in earned_choices %}<option value="{{ g }}" {% if row.grade.letter == g %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></td>
+        {% endif %}
+      </tr>
+      {% endwith %}
+    {% empty %}<tr><td colspan="5" class="muted">No students are registered.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if not submitted and rows %}<button type="submit">Submit final grades</button>{% endif %}
+  </form>
+  {% if withdrawn %}
+  <h2>Withdrawn</h2>
+  <ul>{% for reg in withdrawn %}<li>{{ reg.student.user.get_full_name|default:reg.student }}: {{ reg.grade|default:"-" }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endblock %}

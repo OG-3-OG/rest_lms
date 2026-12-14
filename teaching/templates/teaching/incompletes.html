@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Incompletes · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Incompletes</h1>
+  <p>An I becomes the earned grade 2 weeks after the term ends, unless you extend it here in writing (up to 1 year after the term).
+     If an extension runs out, the grade stays I and the course must be retaken. The system applies these rules each day.</p>
+  <table>
+    <thead><tr><th>Student</th><th>Course</th><th>Earned so far</th><th>Deadline</th><th>Extend to</th></tr></thead>
+    <tbody>
+    {% for inc in open_items %}
+      <tr>
+        <td>{{ inc.registration.student }}</td>
+        <td>{{ inc.registration.section.course.code }} ({{ inc.registration.term }})</td>
+        <td>{{ inc.earned_grade }}</td>
+        <td>{{ inc.current_deadline|date:"M j, Y" }}{% if inc.extended_until %}<br><small>Extended by {{ inc.extended_by.get_full_name|default:inc.extended_by.username }}: {{ inc.extension_reason }}</small>{% endif %}</td>
+        <td><form method="post">{% csrf_token %}<input type="hidden" name="incomplete" value="{{ inc.pk }}">
+          <input type="date" name="until" required aria-label="New deadline"><input type="text" name="reason" placeholder="Reason" required aria-label="Reason">
+          <button type="submit" class="small">Extend</button></form></td>
+      </tr>
+    {% empty %}<tr><td colspan="5" class="muted">No open Incompletes.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if closed %}
+  <h2>Recently closed</h2>
+  <table><tbody>{% for inc in closed %}<tr><td>{{ inc.registration.student }}</td><td>{{ inc.registration.section.course.code }} ({{ inc.registration.term }})</td><td>{{ inc.resolved_on|date:"M j, Y" }}</td><td>{{ inc.resolution }}</td></tr>{% endfor %}</tbody></table>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Grade categories · RLST{% endblock %}
+{% block content %}
+{% include "teaching/_section_nav.html" %}
+<section class="card">
+  <h1>Grade categories and weights</h1>
+  <p>Optional. With no categories, the course grade is total points earned out of total points possible.
+     With categories, each category counts for its weight (for example Papers 40%, Exams 40%, Participation 20%).</p>
+  <table class="summary">
+    <thead><tr><th>Category</th><th class="num">Weight</th><th></th></tr></thead>
+    <tbody>
+    {% for c in categories %}
+      <tr><td>{{ c.name }}</td><td class="num">{{ c.weight|floatformat:"-2" }}%</td>
+        <td><form method="post">{% csrf_token %}<input type="hidden" name="delete" value="{{ c.pk }}"><button class="secondary small" type="submit">Remove</button></form></td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">No categories: grading by total points.</td></tr>{% endfor %}
+    </tbody>
+    {% if categories %}<tfoot><tr><th>Total</th><th class="num {% if total != 100 %}error{% endif %}">{{ total|floatformat:"-2" }}%</th><th></th></tr></tfoot>{% endif %}
+  </table>
+  {% if categories and total != 100 %}<p class="error">The weights add up to {{ total|floatformat:"-2" }}%, not 100%. Grades are scaled to the weights in use, but please check them.</p>{% endif %}
+  {% if uncategorized %}<p class="error">{{ uncategorized }} assignment(s) have no category and won't count toward the grade. Edit them to choose one.</p>{% endif %}
+  <h2>Add a category</h2>
+  <form method="post" class="stacked">{% csrf_token %}{{ form.as_div }}<button type="submit">Add</button></form>
+</section>
+{% endblock %}

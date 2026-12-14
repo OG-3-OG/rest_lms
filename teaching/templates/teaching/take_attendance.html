@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Attendance {{ session.date|date:"M j" }} · RLST{% endblock %}
+{% block content %}
+{% include "teaching/_section_nav.html" %}
+<section class="card">
+  <h1>Attendance for {{ session.date|date:"l, M j, Y" }}</h1>
+  {% if future %}<p class="error">This class hasn't happened yet. Come back on the day.</p>{% else %}
+  <form method="post">{% csrf_token %}
+    <label for="topic">Topic (optional)</label>
+    <input type="text" id="topic" name="topic" value="{{ session.topic }}" maxlength="200">
+    <table>
+      <thead><tr><th>Student</th>{% for value, label in statuses %}<th>{{ label }}</th>{% endfor %}<th>Note</th></tr></thead>
+      <tbody>
+      {% for reg, mark in rows %}
+        <tr><td>{{ reg.student.user.get_full_name|default:reg.student }}</td>
+          {% for value, label in statuses %}<td><input type="radio" name="r{{ reg.id }}" value="{{ value }}" aria-label="{{ label }}" {% if mark and mark.status == value or not mark and value == "present" %}checked{% endif %}></td>{% endfor %}
+          <td><input type="text" name="r{{ reg.id }}-note" value="{{ mark.note }}" aria-label="Note"></td></tr>
+      {% empty %}<tr><td colspan="99" class="muted">No students are registered.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% if rows %}<button type="submit">Save attendance</button>{% endif %}
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

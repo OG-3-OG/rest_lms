@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Attendance flags · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Attendance flags</h1>
+  <p>Students who reached the absence limit in a course. Losing credit is your decision with the instructor; the system only flags it.
+     {% if show_all %}<a href="?">Show open flags only</a>{% else %}<a href="?show=all">Show all flags</a>{% endif %}</p>
+  <table>
+    <thead><tr><th>Student</th><th>Course</th><th>Instructor</th><th>Absences</th><th>Raised</th><th>Outcome</th></tr></thead>
+    <tbody>{% for f in flags %}
+      <tr><td>{{ f.registration.student }}</td>
+        <td><a href="{% url 'teaching:attendance' f.registration.section.pk %}">{{ f.registration.section.course.code }}</a> ({{ f.registration.term }})</td>
+        <td>{{ f.registration.section.instructor.get_full_name|default:"TBA" }}</td>
+        <td>{{ f.absences }}</td><td>{{ f.raised_on|date:"M j, Y" }}</td>
+        <td><form method="post" action="{% url 'teaching:review_flag' f.pk %}">{% csrf_token %}
+          <select name="outcome" aria-label="Outcome">{% for value, label in outcomes %}<option value="{{ value }}" {% if f.outcome == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+          <input type="text" name="note" value="{{ f.note }}" placeholder="Note" aria-label="Note"><button type="submit" class="small">Save</button></form>
+          {% if f.reviewed_by %}<small class="muted">{{ f.reviewed_by.get_full_name|default:f.reviewed_by.username }}, {{ f.reviewed_at|date:"M j" }}</small>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="6" class="muted">No flags.</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endblock %}
