@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment.title }} · RLST{% endblock %}
+{% block content %}
+{% include "teaching/_section_nav.html" %}
+<section class="card">
+  <h1>{{ assignment.title }}{% if assignment.is_final_exam %} <span class="tag">Final exam</span>{% endif %}{% if not assignment.is_published %} <span class="tag">Hidden from students</span>{% endif %}</h1>
+  <p class="muted">{{ assignment.points|floatformat:"-2" }} points{% if assignment.category %} · {{ assignment.category.name }}{% endif %}
+    {% if assignment.due_at %} · Due {{ assignment.due_at|date:"l, M j, Y g:i A" }}{% endif %}
+    {% if not assignment.accepts_submissions %} · Not handed in online{% endif %}</p>
+  {% if blocked %}
+    <p class="error">Your account has a financial hold, which holds final exams. Please contact the Business Office. <a href="{% url 'billing:account' %}">See your account</a>.</p>
+  {% else %}
+    {% if assignment.instructions %}<div class="prose">{{ assignment.instructions|urlize|linebreaks }}</div>{% endif %}
+    {% if assignment.file %}<p><a href="{% url 'teaching:download' 'assignment' assignment.pk %}">Download {{ assignment.file_name }}</a></p>{% endif %}
+  {% endif %}
+  {% if is_teacher %}<p><a href="{% url 'teaching:assignment_edit' section.pk assignment.pk %}">Edit assignment</a></p>{% endif %}
+</section>
+
+{% if registration and not blocked %}
+<section class="card">
+  <h2>Your work</h2>
+  {% if my_submission.is_submitted %}
+    <p>Handed in {{ my_submission.submitted_at|date:"M j, Y g:i A" }}{% if my_submission.is_late %} <span class="tag">Late</span>{% endif %}.
+    {% if my_submission.file %}<a href="{% url 'teaching:download' 'submission' my_submission.pk %}">{{ my_submission.file_name }}</a>{% endif %}</p>
+  {% endif %}
+  {% if my_submission.is_graded %}
+    <p><strong>{% if my_submission.is_excused %}Excused{% else %}Score: {{ my_submission.score|floatformat:"-2" }} / {{ assignment.points|floatformat:"-2" }}{% endif %}</strong></p>
+    {% if my_submission.feedback %}<div class="prose"><strong>Feedback:</strong>{{ my_submission.feedback|urlize|linebreaks }}</div>{% endif %}
+  {% elif assignment.accepts_submissions and not grades_submitted %}
+    <form method="post" enctype="multipart/form-data" class="stacked">{% csrf_token %}
+      {{ form.as_div }}
+      <button type="submit">{% if my_submission.is_submitted %}Replace my work{% else %}Hand in{% endif %}</button>
+    </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if is_teacher %}
+<section class="card">
+  <h2>Student work and scores</h2>
+  {% if grades_submitted %}<p class="muted">Final grades are submitted. Scores can still be corrected here, but the final grade only changes through the Dean.</p>{% endif %}
+  <form method="post">{% csrf_token %}
+  <table>
+    <thead><tr><th>Student</th><th>Handed in</th><th>Score (of {{ assignment.points|floatformat:"-2" }})</th><th>Excused</th><th>Feedback</th></tr></thead>
+    <tbody>
+    {% for reg, sub in rows %}
+      <tr>
+        <td>{{ reg.student.user.get_full_name|default:reg.student }}{% if reg.is_audit %} <span class="tag">Audit</span>{% endif %}</td>
+        <td>{% if sub.is_submitted %}{{ sub.submitted_at|date:"M j g:i A" }}{% if sub.is_late %} <span class="tag">Late</span>{% endif %}
+            {% if sub.file %}<br><a href="{% url 'teaching:download' 'submission' sub.pk %}">{{ sub.file_name }}</a>{% endif %}
+            {% if sub.text %}<details><summary>Typed answer</summary><div class="prose">{{ sub.text|linebreaks }}</div></details>{% endif %}
+          {% else %}-{% endif %}</td>
+        <td><input type="number" step="0.01" min="0" name="r{{ reg.id }}-score" value="{% if sub.score is not None %}{{ sub.score|floatformat:'-2' }}{% endif %}" class="score" aria-label="Score"></td>
+        <td><input type="checkbox" name="r{{ reg.id }}-excused" value="1" {% if sub.is_excused %}checked{% endif %} aria-label="Excused"></td>
+        <td><textarea name="r{{ reg.id }}-feedback" rows="2" aria-label="Feedback">{{ sub.feedback }}</textarea></td>
+      </tr>
+    {% empty %}<tr><td colspan="5" class="muted">No students are registered.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if rows %}<button type="submit">Save scores</button>{% endif %}
+  </form>
+  {% if not rows or not grades_submitted %}
+  <form method="post" action="{% url 'teaching:assignment_delete' section.pk assignment.pk %}">{% csrf_token %}<button class="secondary" type="submit">Delete this assignment</button></form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

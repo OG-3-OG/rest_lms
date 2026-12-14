@@ -31,3 +31,28 @@ table.summary { width: auto; }
 .message.error { background: #fdecea; color: #b42318; }
 .message.warning { background: #fff4e5; color: #8a4b00; }
 @media print { .site-header, form, button { display: none; } main { margin: 0; } }
+/* Teaching tools (Phase 3) */
+.crumbs { margin: 0 0 0.5rem; }
+nav.tabs { display: flex; gap: 0; margin: 0 0 1rem; border-bottom: 1px solid var(--line); }
+nav.tabs a { padding: 0.4rem 1rem; color: var(--brand); text-decoration: none; border: 1px solid transparent; border-bottom: 0; }
+nav.tabs a:hover { background: #fff; border-color: var(--line); border-radius: 4px 4px 0 0; }
+.card.wide { max-width: none; }
+.scroll { overflow-x: auto; }
+table.grid th, table.grid td { white-space: nowrap; }
+.att { text-align: center; font-weight: 600; }
+.att-absent { color: #b42318; background: #fdecea; }
+.att-excused { color: #8a4b00; }
+.att-zoom { color: #1d4ed8; }
+.prose p { margin: 0.4rem 0; }
+.item { border-bottom: 1px solid var(--line); padding: 0.5rem 0; }
+.item h3 { margin: 0; }
+.stacked > div { margin-bottom: 0.75rem; }
+.stacked textarea, .stacked input[type=url], .stacked input[type=email], .stacked input[type=number], .stacked input[type=datetime-local], .stacked input[type=date] { width: 100%; padding: 0.5rem; border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+.stacked .helptext { display: block; color: var(--muted); font-size: 0.9rem; }
+.stacked ul.errorlist { color: #b42318; margin: 0.25rem 0; padding-left: 1.25rem; }
+.stacked input[type=checkbox] + .helptext { display: inline; }
+textarea { font: inherit; }
+input.score { width: 6rem; }
+a.button { display: inline-block; padding: 0.4rem 1rem; background: var(--brand); color: #fff; border-radius: 4px; text-decoration: none; }
+button.small { padding: 0.2rem 0.6rem; font-size: 0.9rem; margin-top: 0; }
+.cancel { margin-left: 1rem; }

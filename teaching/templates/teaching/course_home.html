@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ section.course.code }} · RLST{% endblock %}
+{% block content %}
+{% include "teaching/_section_nav.html" %}
+<section class="card">
+  <h1>{{ section.course.code }}-{{ section.section_code }} {{ section.course.title }}</h1>
+  <p class="muted">{{ section.term }} · {{ section.course.credits_display }} credits · {{ section.get_delivery_display }}
+    · Instructor: {{ section.instructor.get_full_name|default:"TBA" }}</p>
+  <p>
+    {% if section.meeting_days or section.meeting_time %}<strong>Class:</strong> {{ section.meeting_days }} {{ section.meeting_time }}{% if section.room %}, {{ section.room }}{% endif %}<br>{% endif %}
+    {% if section.zoom_url %}
+      <a class="button" href="{{ section.zoom_url }}" target="_blank" rel="noopener">Join on Zoom</a>
+      {% if section.zoom_meeting_id %}<small>Meeting ID {{ section.zoom_meeting_id }}{% if section.zoom_passcode %} · passcode {{ section.zoom_passcode }}{% endif %}</small>{% endif %}
+    {% elif is_teacher %}<span class="muted">No Zoom link yet.</span>{% endif %}
+  </p>
+  {% if page.office_hours %}<p><strong>Office hours:</strong> {{ page.office_hours }}</p>{% endif %}
+  {% if page.contact %}<p><strong>Contact:</strong> {{ page.contact|urlize }}</p>{% endif %}
+  {% if page.welcome %}<div class="prose">{{ page.welcome|urlize|linebreaks }}</div>{% endif %}
+  {% if is_teacher %}<p><a href="{% url 'teaching:edit_page' section.pk %}">Edit course page, syllabus and Zoom link</a> · {{ roster_count }} student(s) registered{% if open_flags %} · <a href="{% url 'teaching:attendance' section.pk %}" class="error">{{ open_flags }} attendance flag(s)</a>{% endif %}</p>{% endif %}
+</section>
+
+{% if registration %}
+<section class="card">
+  <h2>Your progress</h2>
+  {% if registration.is_audit %}<p>You are auditing this course (no grade or credit).</p>{% endif %}
+  {% if registration.grade %}
+    {% if final_grade_visible %}<p><strong>Final grade: {{ registration.grade }}</strong></p>
+    {% else %}<p class="error">Your final grade is held because of a financial hold. <a href="{% url 'billing:account' %}">See your account</a>.</p>{% endif %}
+  {% elif course_grade.percent is not None and not registration.is_audit %}
+    <p>Current grade: <strong>{{ course_grade.percent }}% ({{ course_grade.letter }})</strong> <small class="muted">from {{ course_grade.graded }} graded item(s){% if course_grade.ungraded %}; {{ course_grade.ungraded }} not graded yet{% endif %}</small></p>
+  {% endif %}
+  <p>Absences: {{ absences }}</p>
+</section>
+{% endif %}
+
+<section class="card" id="syllabus">
+  <h2>Syllabus</h2>
+  {% if page.syllabus_file %}<p><a href="{% url 'teaching:download' 'syllabus' page.pk %}">Download the syllabus ({{ page.syllabus_file_name|default:"file" }})</a></p>{% endif %}
+  {% if page.syllabus %}<div class="prose">{{ page.syllabus|urlize|linebreaks }}</div>{% endif %}
+  {% if not page.syllabus and not page.syllabus_file %}<p class="muted">No syllabus posted yet.</p>{% endif %}
+</section>
+
+<section class="card" id="announcements">
+  <h2>Announcements</h2>
+  {% if is_teacher %}<p><a href="{% url 'teaching:announcement_new' section.pk %}">Post an announcement</a></p>{% endif %}
+  {% for a in announcements %}
+    <article class="item">
+      <h3>{{ a.title }}</h3>
+      <p class="muted"><small>{{ a.posted_at|date:"M j, Y g:i A" }}{% if a.posted_by %} · {{ a.posted_by.get_full_name|default:a.posted_by.username }}{% endif %}</small></p>
+      <div class="prose">{{ a.body|urlize|linebreaks }}</div>
+      {% if is_teacher %}<form method="post" action="{% url 'teaching:announcement_delete' section.pk a.pk %}">{% csrf_token %}<button class="secondary small" type="submit">Remove</button></form>{% endif %}
+    </article>
+  {% empty %}<p class="muted">No announcements yet.</p>{% endfor %}
+</section>
+
+<section class="card" id="materials">
+  <h2>Course materials</h2>
+  {% if is_teacher %}<p><a href="{% url 'teaching:material_new' section.pk %}">Add material</a></p>{% endif %}
+  <table>
+    <thead><tr><th>Week</th><th>Material</th><th></th></tr></thead>
+    <tbody>
+    {% for m in materials %}
+      <tr>
+        <td>{{ m.week|default:"All" }}</td>
+        <td><strong>{{ m.title }}</strong>{% if not m.is_visible %} <span class="tag">Hidden</span>{% endif %}
+          {% if m.description %}<br><small>{{ m.description|urlize|linebreaksbr }}</small>{% endif %}
+          {% if m.file %}<br><a href="{% url 'teaching:download' 'material' m.pk %}">Download {{ m.file_name }}</a>{% endif %}
+          {% if m.link %}<br><a href="{{ m.link }}" target="_blank" rel="noopener">Open link</a>{% endif %}
+        </td>
+        <td>{% if is_teacher %}<a href="{% url 'teaching:material_edit' section.pk m.pk %}">Edit</a>
+          <form method="post" action="{% url 'teaching:material_delete' section.pk m.pk %}">{% csrf_token %}<button class="secondary small" type="submit">Remove</button></form>{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="3" class="muted">No materials yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="assignments">
+  <h2>Assignments</h2>
+  {% if is_teacher %}<p><a href="{% url 'teaching:assignment_new' section.pk %}">New assignment</a> · <a href="{% url 'teaching:categories' section.pk %}">Grade categories and weights</a></p>{% endif %}
+  <table>
+    <thead><tr><th>Assignment</th><th>Due</th><th>Points</th><th>{% if registration %}Status{% endif %}</th></tr></thead>
+    <tbody>
+    {% for a, sub in assignment_rows %}
+      <tr>
+        <td><a href="{% url 'teaching:assignment' section.pk a.pk %}">{{ a.title }}</a>{% if a.is_final_exam %} <span class="tag">Final exam</span>{% endif %}{% if not a.is_published %} <span class="tag">Hidden</span>{% endif %}{% if a.category %}<br><small class="muted">{{ a.category.name }}</small>{% endif %}</td>
+        <td>{{ a.due_at|date:"M j, g:i A"|default:"-" }}</td>
+        <td>{{ a.points|floatformat:"-2" }}</td>
+        <td>{% if registration %}
+          {% if sub.is_excused %}Excused
+          {% elif sub.score is not None %}{{ sub.score|floatformat:"-2" }} / {{ a.points|floatformat:"-2" }}
+          {% elif sub.is_submitted %}Handed in{% if sub.is_late %} (late){% endif %}
+          {% elif a.accepts_submissions %}{% if a.is_past_due %}<span class="error">Missing</span>{% else %}Not handed in{% endif %}
+          {% endif %}
+        {% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="4" class="muted">No assignments yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -24,13 +24,70 @@ The Learning Management System for **Redeeming Love School of Theology**, built 
 - **Account statements:** students see theirs under *My account*; staff open any student's statement from an account entry.
 - **Financial holds:** a past-due balance automatically holds grades, transcripts, final exams and diplomas (later phases check it).
 
-Every rule above is a setting the staff can change on screen, under *Registration settings*, *Billing settings*, *Tuition bands*, *Fee types* and *Refund tiers*.
+**Phase 3 (teaching tools)** adds a page for every course section, under *My courses*:
+
+- **Course page:** welcome text, office hours, the **syllabus** (typed in, uploaded, or both), the **Zoom link** with meeting ID and passcode, **announcements** and **course materials** by week (files or links, can be hidden until ready). Only the instructor, the Dean, the Administrator and the students registered in the section can open it.
+- **Assignments:** instructions, a handout, points, due date and optional grade category. Students type their answer or upload a file; they can replace it until it is graded. Late work is marked late (or refused, if the assignment closes at the due date). A student with a **financial hold** cannot open or hand in a **final exam**.
+- **Gradebook:** every student's scores in one grid, with the running percent and letter. Grade by total points, or by weighted categories (e.g. Papers 50%, Exams 40%, Participation 10%). Percents round to the nearest whole number: A 90, B 80, C 70, D 65, F below. Download it as a spreadsheet (CSV).
+- **Attendance:** one click adds the 12 weekly classes on the section's meeting day. Mark each student present, present on Zoom (counts as present), late, excused or absent. At the **4th absence** the student is flagged to the instructor and the Dean (*Attendance flags*). Losing credit is a person's decision, not automatic.
+- **Final grades:** filled in from the gradebook; the instructor checks them and submits them all at once. Audit students get AU; withdrawn students keep their WP/WF/F. After submitting, only the Dean or Administrator can change a grade, with a reason, and every grade given or changed is logged with who and when.
+- **Incompletes:** an I needs the grade earned so far. It becomes that grade 2 weeks after the term ends, unless the Dean extends it on the *Incompletes* page (up to 1 year). If the extension runs out it stays I and the course must be retaken.
+- **Financial holds:** a student with a financial hold can't see final grades until it is cleared.
+
+Every rule above is a setting the staff can change on screen, under *Registration settings*, *Billing settings*, *Tuition bands*, *Fee types*, *Refund tiers* and *Teaching settings*.
 
 Staff use Django's built-in **staff screens** (`/admin/`). Students sign in and see their record on the home page.
 
-Later phases add teaching tools and grades, transcripts, and thesis tracking.
+Later phases add transcripts, GPA, probation and honors, the degree audit, and thesis tracking.
 
 ---
+
+## Quick start on a Mac
+
+Open **Terminal** (press Cmd+Space, type *Terminal*, press Return) and paste these lines one block at a time.
+You need Python from <https://www.python.org/downloads/> (any version from 3.12 up, including 3.15) and Git
+(if `git --version` asks to install the "command line developer tools", click *Install* and wait).
+
+```
+cd ~/Documents
+git clone https://github.com/OG-3-OG/rest_lms.git
+cd rest_lms
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+```
+python manage.py migrate
+python manage.py load_catalog
+python manage.py create_demo_data
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Open <http://127.0.0.1:8000/> and sign in. You **don't** need to export `DJANGO_SECRET_KEY` or `DJANGO_DEBUG`:
+the first `python manage.py` command creates a `.env` settings file in the `rest_lms` folder with debug mode on and a
+random secret key, and every later command reads it. (Finder hides files that start with a dot; press
+**Cmd+Shift+.** to see `.env`, or open it with `open -e .env`.)
+
+If you exported those variables in an earlier session, `.env` now wins over them, so there's nothing to clean up.
+If you already have a `.env` from before, keep it: just check it says `DJANGO_DEBUG=True`.
+
+Next time, you only need:
+
+```
+cd ~/Documents/rest_lms
+source .venv/bin/activate
+git pull
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
+To try a branch that isn't merged yet (for example this phase), run `git fetch` and then
+`git checkout BRANCH-NAME` before `migrate`.
+
+The longer guide below covers Windows too and explains each step.
 
 ## Run it on your computer (step by step)
 
@@ -80,14 +137,11 @@ Your prompt now starts with `(.venv)`. You need to activate it every time you op
 pip install -r requirements.txt
 ```
 
-### 5. Create your settings file
+### 5. Your settings file
 
-Copy the example settings file to `.env`:
-
-- Mac / Linux: `cp .env.example .env`
-- Windows: `copy .env.example .env`
-
-The defaults are fine for your own computer: debug mode on, and a local SQLite database file.
+Nothing to do: the first `python manage.py` command in the next step creates a `.env` file from `.env.example`
+with a random secret key, debug mode on, and a local SQLite database file. Edit `.env` to change a setting.
+(To make it by hand instead: `cp .env.example .env` on Mac/Linux, `copy .env.example .env` on Windows.)
 
 ### 6. Build the database and load the catalog
 
@@ -102,7 +156,8 @@ python manage.py createsuperuser
 - `createsuperuser` asks for a username and password for **your** account, which can do everything.
 
 Optional, for practice: `python manage.py create_demo_data` adds one demo user per role, sample
-Winter 2026 and Spring 2027 terms with a few course sections, and a sample student. It prints the usernames; the password for all of them is
+Winter 2026 and Spring 2027 terms with a few course sections, and a sample student registered in BTH 1200 with a
+filled-in course page (syllabus, announcement, assignments, weekly classes). It prints the usernames; the password for all of them is
 `rlst-demo-2026`. It only works while debug mode is on.
 
 ### 7. Start the site
@@ -176,6 +231,28 @@ choose *Refund to the card through Stripe* and pick the payment; Stripe sends th
 **Change a price, fee or refund rule.** *Tuition bands*, *Fee types*, *Refund tiers* or *Billing settings*.
 Changes apply to new charges only; charges already posted stay as they are.
 
+**Run a course (instructor).** Open *My courses* and pick the section. *Edit course page* sets the syllabus,
+office hours and Zoom link. Then post announcements and materials, add assignments, and use the *Gradebook*,
+*Attendance* and *Final grades* tabs.
+
+**Take attendance.** *Attendance* tab → *Add the 12 weekly classes* (once per term) → click a date → mark
+each student → *Save attendance*. Classes that haven't happened yet can't be marked.
+
+**Submit final grades.** *Final grades* tab: check each grade (filled in from the gradebook), choose the
+earned-so-far grade for any Incomplete, and press *Submit final grades*.
+
+**Change a submitted grade (Dean or Administrator).** *Final grades* tab → *Change* next to the student. A reason
+is required and kept. To let the instructor resubmit the whole section instead, delete it under
+*Staff screens → Final grade submissions*.
+
+**Extend an Incomplete (Dean).** *Incompletes* in the top menu: enter the new deadline (at most 1 year after the
+term) and the reason.
+
+**Change the grade scale or attendance rules.** *Staff screens → Teaching settings*.
+
+**Apply the Incomplete deadlines.** Run `python manage.py process_incompletes` once a day on the live server
+(your host's scheduler or cron). It's safe to run any number of times.
+
 **Make a database change.** After you edit a `models.py` file:
 
 ```
@@ -204,6 +281,11 @@ registration/  Sections, registrations, holds, overrides
 billing/       Tuition, fees, payments, refunds, payment plans, statements
   services.py    Every billing rule (tuition bands, refunds, balances, holds)
   stripe_gateway.py  The only file that talks to Stripe
+teaching/      Course pages, syllabi, materials, announcements, assignments, gradebook,
+               attendance, final grades and Incompletes (the /courses/ pages)
+  services.py    Every teaching rule (grade math, letter scale, absence flags, grade changes)
+  management/commands/process_incompletes.py  The daily Incomplete job
+config/local_env.py  Creates .env on first run
 templates/     Web pages (sign-in, home)
 static/        Stylesheet
 ```
@@ -257,7 +339,11 @@ These matter because the site holds student records (FERPA):
 - Use PostgreSQL with daily backups, and serve the site over HTTPS only.
 - Run `python manage.py check --deploy` and fix what it reports.
 - Run `python manage.py collectstatic` so the stylesheet is served.
-- Never commit `.env` or `db.sqlite3` to git (they're already in `.gitignore`).
+- Never commit `.env`, `db.sqlite3` or the `media/` folder to git (they're already in `.gitignore`).
+- Uploaded files (syllabi, materials, student work) are kept in `media/` (or `DJANGO_MEDIA_ROOT` in `.env`).
+  Back that folder up daily along with the database. Files are never served directly; every download checks
+  that the person may see it.
+- Schedule `python manage.py process_incompletes` to run once a day.
 
 ---
 

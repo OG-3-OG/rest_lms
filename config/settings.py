@@ -16,8 +16,9 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load variables from a .env file in the project root, if one exists.
-load_dotenv(BASE_DIR / ".env")
+# Load variables from the .env file in the project root, if one exists.
+# Values in .env win over anything left over in the terminal, so editing .env always takes effect.
+load_dotenv(BASE_DIR / ".env", override=True)
 
 
 def env_bool(name, default=False):
@@ -32,7 +33,12 @@ if not SECRET_KEY:
         # Only acceptable on your own computer.
         SECRET_KEY = "dev-only-insecure-key-change-me"
     else:
-        raise ImproperlyConfigured("Set DJANGO_SECRET_KEY (see .env.example).")
+        if not (BASE_DIR / ".env").exists():
+            raise ImproperlyConfigured(
+                f"No settings file found at {BASE_DIR / '.env'}. On your own computer run any "
+                "`python manage.py` command once (it creates one), or copy .env.example to .env."
+            )
+        raise ImproperlyConfigured("Set DJANGO_SECRET_KEY in .env (see .env.example), or set DJANGO_DEBUG=True on your own computer.")
 
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
@@ -51,6 +57,7 @@ INSTALLED_APPS = [
     "students",
     "registration",
     "billing",
+    "teaching",
 ]
 
 MIDDLEWARE = [
@@ -121,6 +128,14 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"  # `collectstatic` copies files here for production
+
+
+# Uploaded files (syllabi, course materials, student work). They are never served directly:
+# every download goes through teaching/views.py, which checks who is asking.
+# On the live server, point MEDIA_ROOT at a folder (or disk) that is backed up daily.
+MEDIA_ROOT = Path(os.environ.get("DJANGO_MEDIA_ROOT") or BASE_DIR / "media")
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 
 
 # Production safety. These turn on automatically when DEBUG is off.

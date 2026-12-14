@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Change a grade · RLST{% endblock %}
+{% block content %}
+{% include "teaching/_section_nav.html" %}
+<section class="card">
+  <h1>Change a grade</h1>
+  <p>{{ registration.student }} in {{ registration.section.course.code }} ({{ registration.term }}). Current grade: <strong>{{ registration.grade|default:"none" }}</strong></p>
+  <form method="post" class="stacked">{% csrf_token %}
+    <label for="grade">New grade</label>
+    <select name="grade" id="grade">{% for g in choices %}<option value="{{ g }}" {% if g == registration.grade %}selected{% endif %}>{{ g }}</option>{% endfor %}</select>
+    <label for="earned">If Incomplete (I): grade earned so far</label>
+    <select name="earned" id="earned"><option value="">-</option>{% for g in earned_choices %}<option value="{{ g }}">{{ g }}</option>{% endfor %}</select>
+    <label for="reason">Reason (kept on the record)</label>
+    <input type="text" name="reason" id="reason" maxlength="255" required>
+    <button type="submit">Change grade</button>
+  </form>
+  <h2>History</h2>
+  <table>
+    <thead><tr><th>When</th><th>From</th><th>To</th><th>By</th><th>Reason</th></tr></thead>
+    <tbody>{% for c in history %}<tr><td>{{ c.changed_at|date:"M j, Y g:i A" }}</td><td>{{ c.old_grade|default:"-" }}</td><td>{{ c.new_grade|default:"-" }}</td><td>{{ c.changed_by.get_full_name|default:c.changed_by.username|default:"System" }}</td><td>{{ c.reason }}</td></tr>
+    {% empty %}<tr><td colspan="5" class="muted">No changes yet.</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endblock %}

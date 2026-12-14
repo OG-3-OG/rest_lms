@@ -17,8 +17,13 @@ from django.db import transaction
 from accounts import roles
 from accounts.models import User
 from academics.models import Course, Program, Term
-from registration.models import Section
+from billing import services as billing
+from billing.models import AccountEntry
+from registration import services as registration_services
+from registration.models import Registration, Section
 from students.models import ProgramEnrollment, Student
+from teaching import services as teaching
+from teaching.models import Announcement, Assignment, CoursePage, GradeCategory, Material
 
 # (course, meeting day) for the sample sections in each demo term.
 DEMO_SECTIONS = [("BTH 1200", "Monday"), ("BTH 1300", "Tuesday"), ("NTS 1300", "Thursday"), ("BTH 2200", "Monday")]
@@ -84,7 +89,58 @@ class Command(BaseCommand):
             defaults={"start_term": term, "started_on": term.first_class_date},
         )
 
+        self.add_teaching_demo(term, student, users)
+
         self.stdout.write(self.style.SUCCESS("Demo data ready. Sign in with any of these usernames:"))
         for username, *_rest, role in DEMO_USERS:
             self.stdout.write(f"  {username:<14} ({role})")
         self.stdout.write(f"Password for all of them: {DEMO_PASSWORD}")
+
+    def add_teaching_demo(self, term, student, users):
+        """Register the demo student in one Winter 2026 course and fill its course page, so every role has something to see."""
+        section = Section.objects.get(course__code="BTH 1200", term=term, section_code="A")
+        if not Registration.objects.filter(student=student, section=section).exists():
+            registration, _ = registration_services.register(
+                student, section, user=users[roles.STUDENT], on_date=term.registration_night,
+            )
+            registration_services.approve(registration, users[roles.ADVISOR])
+            # Pay it, so the demo student has no financial hold (which would hide grades and the final exam).
+            owed = billing.balance(student)
+            if owed > 0:
+                AccountEntry.objects.create(
+                    student=student, term=term, kind=AccountEntry.Kind.PAYMENT, amount=owed, description="Demo payment",
+                    method=AccountEntry.Method.CASH, posted_on=term.registration_night, created_by=users[roles.BUSINESS_OFFICE],
+                )
+        page, created = CoursePage.objects.get_or_create(section=section)
+        if not created:
+            return
+        page.welcome = "Welcome to Foundations of Christian Doctrine I. Join in person or on Zoom each Monday evening."
+        page.syllabus = (
+            "Course goals\nStudents will be able to state and defend the core doctrines of the Christian faith.\n\n"
+            "Grading\nPapers 50%, Exams 40%, Participation 10%.\n\n"
+            "Attendance\nMore than 3 absences may cost the credit for the course. Zoom attendance counts as present."
+        )
+        page.office_hours = "Mondays 6:00-6:45 PM, Room 1"
+        page.save()
+        Announcement.objects.create(section=section, title="Welcome!", posted_by=users[roles.INSTRUCTOR],
+                                    body="Please read chapter 1 before our first class.")
+        Material.objects.create(section=section, title="Chapter 1 reading guide", week=1, posted_by=users[roles.INSTRUCTOR],
+                                description="Questions to think about while you read.")
+        papers = GradeCategory.objects.create(section=section, name="Papers", weight=50)
+        exams = GradeCategory.objects.create(section=section, name="Exams", weight=40)
+        GradeCategory.objects.create(section=section, name="Participation", weight=10)
+        first = term.first_class_date
+        Assignment.objects.create(section=section, category=papers, title="Paper 1: The doctrine of God", points=100,
+                                  due_at=self._due(first, 3), instructions="2-3 pages. Upload a Word or PDF file.")
+        Assignment.objects.create(section=section, category=exams, title="Midterm exam", points=100,
+                                  due_at=self._due(first, 6), accepts_submissions=False)
+        Assignment.objects.create(section=section, category=exams, title="Final exam", points=100,
+                                  due_at=self._due(first, 12), is_final_exam=True)
+        teaching.create_weekly_sessions(section)
+
+    @staticmethod
+    def _due(first_class, week):
+        from datetime import datetime, time, timedelta
+        from django.utils import timezone
+        day = first_class + timedelta(weeks=week - 1, days=6)
+        return timezone.make_aware(datetime.combine(day, time(23, 59)))

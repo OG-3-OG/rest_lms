@@ -75,6 +75,13 @@ class RegistrationAdmin(admin.ModelAdmin):
     )
     fields = readonly_fields[:6] + ("grade",) + readonly_fields[6:]
 
+    def get_readonly_fields(self, request, obj=None):
+        # Grades are given on the course pages (Final grades) and changed on the grade-change page,
+        # which logs who changed what and why. Only a superuser can edit one here (e.g. to load old records).
+        if request.user.is_superuser:
+            return self.readonly_fields
+        return self.readonly_fields + ("grade",)
+
     def has_add_permission(self, request):
         return False  # use the Register page so every rule and charge applies
 

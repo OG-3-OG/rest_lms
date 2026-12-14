@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Attendance · {{ section.course.code }} · RLST{% endblock %}
+{% block content %}
+{% include "teaching/_section_nav.html" %}
+{% if flags %}
+<section class="card">
+  <h2>Attendance flags</h2>
+  <p class="muted">Raised at {{ settings.absence_flag_at }} absences. Losing credit is a decision for you and the Dean, not automatic.</p>
+  <table>
+    <thead><tr><th>Student</th><th>Absences</th><th>Raised</th><th>Outcome</th></tr></thead>
+    <tbody>{% for f in flags %}
+      <tr><td>{{ f.registration.student.user.get_full_name|default:f.registration.student }}</td><td>{{ f.absences }}</td><td>{{ f.raised_on|date:"M j" }}</td>
+        <td><form method="post" action="{% url 'teaching:review_flag' f.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+          <select name="outcome" aria-label="Outcome">{% for value, label in outcomes %}<option value="{{ value }}" {% if f.outcome == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+          <input type="text" name="note" value="{{ f.note }}" placeholder="Note" aria-label="Note"><button type="submit" class="small">Save</button></form></td></tr>
+    {% endfor %}</tbody>
+  </table>
+</section>
+{% endif %}
+<section class="card wide">
+  <h1>Attendance</h1>
+  <p class="muted">Zoom counts as present.{% if settings.late_counts_as_present %} Late counts as present.{% endif %}{% if not settings.excused_absences_count %} Excused absences don't count toward the flag.{% endif %}</p>
+  {% if not sessions %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="weekly">
+      <p>Add a class for each of the 12 weeks{% if section.meeting_days %} on {{ section.meeting_days }}{% endif %}, starting {{ section.term.first_class_date|date:"M j, Y" }}?</p>
+      <button type="submit">Add the 12 weekly classes</button></form>
+  {% endif %}
+  <div class="scroll">
+  <table class="grid">
+    <thead><tr><th>Student</th>{% for s in sessions %}<th><a href="{% url 'teaching:take_attendance' section.pk s.pk %}">{{ s.date|date:"M j" }}</a></th>{% endfor %}<th>Absences</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr><td>{{ row.registration.student.user.get_full_name|default:row.registration.student }}</td>
+        {% for c in row.cells %}<td class="att att-{{ c.status|default:'none' }}" title="{{ c.get_status_display }}">{% if c %}{% if c.status == "present" %}P{% elif c.status == "zoom" %}Z{% elif c.status == "late" %}L{% elif c.status == "excused" %}E{% else %}A{% endif %}{% else %}·{% endif %}</td>{% endfor %}
+        <td class="num {% if row.absences >= settings.absence_flag_at %}error{% endif %}">{{ row.absences }}</td></tr>
+    {% empty %}<tr><td colspan="99" class="muted">No students are registered.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted"><small>P present · Z Zoom · L late · E excused · A absent · click a date to take or fix attendance</small></p>
+  <h2>Add a class</h2>
+  <form method="post" class="stacked">{% csrf_token %}{{ form.as_div }}<button type="submit">Add class</button></form>
+</section>
+{% endblock %}
