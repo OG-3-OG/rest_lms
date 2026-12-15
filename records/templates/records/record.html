@@ -51,7 +51,7 @@
 {% for a in audits %}
 <section class="card">
   <h2>Degree audit: {{ a.enrollment.program.name }}</h2>
-  <p>{{ a.enrollment.get_status_display }}{% if a.enrollment.completed_on %}, conferred {{ a.enrollment.completed_on|date:"M j, Y" }}{% if a.enrollment.honors %} ({{ a.enrollment.honors }}){% endif %}{% endif %}
+  <p>{{ a.enrollment.get_status_display }}{% if a.enrollment.completed_on %}, conferred {{ a.enrollment.completed_on|date:"M j, Y" }}{% if a.enrollment.honors %} ({{ a.enrollment.honors }}){% endif %}{% endif %}{% if a.enrollment.thesis %} · <a href="{% url 'theses:project' a.enrollment.thesis.pk %}">{{ a.enrollment.thesis.get_kind_display }} progress</a>{% endif %}
      · {{ a.audit.program_credits }} of {{ a.audit.program.credits_required }} program credits done ({{ a.audit.percent_done }}%){% if a.audit.program_credits_planned != a.audit.program_credits %}, {{ a.audit.program_credits_planned }} with courses in progress{% endif %}
      · Transfer counted: {{ a.audit.transfer_applied }} of {{ a.audit.transfer_cap }} allowed</p>
   <table>

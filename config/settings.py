@@ -59,6 +59,8 @@ INSTALLED_APPS = [
     "billing",
     "teaching",
     "records",
+    "theses",
+    "dataimport",
 ]
 
 MIDDLEWARE = [
@@ -147,6 +149,18 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", "0"))
     SECURE_CONTENT_TYPE_NOSNIFF = True
+
+
+# Email: password-reset links (every imported student and staff member sets their password this way).
+# With no EMAIL_HOST on your own computer, emails are printed in the Terminal instead of sent.
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL") or "RLST <no-reply@localhost>"
+if not EMAIL_HOST and DEBUG:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 
 # Stripe card payments (see billing/stripe_gateway.py and the README).

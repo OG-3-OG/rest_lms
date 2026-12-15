@@ -44,11 +44,26 @@ The Learning Management System for **Redeeming Love School of Theology**, built 
 - **Transfer and life-experience credit:** recorded under *Staff screens → Transfer credits* (or on the student), with the source, the RLST course it counts as (or undergraduate/graduate elective credit) and who evaluated it.
 - **My record:** students see their GPA, standing, degree audit, graduation check and courses by term. A financial hold hides it until the balance is paid.
 
-Every rule above is a setting the staff can change on screen, under *Registration settings*, *Billing settings*, *Tuition bands*, *Fee types*, *Refund tiers*, *Teaching settings* and *Records settings*.
+**Phase 5 (theses, data import, going live)** adds:
+
+- **Thesis and dissertation tracking:** every Master's and Doctor of Ministry student gets a record under *Thesis*,
+  with a due date (February 1) and stages. Master's thesis: title, draft, final, each approved by the Administrator
+  (no committee). DMin dissertation: topic, proposal, draft, final (a starting point; edit the stages under
+  *Staff screens → Stages*). The student hands in each stage (a title, a file, a note); the Administrator approves it
+  or returns it with comments on the *Theses* page, which also lists everything overdue. Approving the final stage
+  records the approval date that graduation waits for. Advisors and the Dean can follow along.
+- **Data import:** templates for staff, students, program enrollments, transfer credit, past courses and grades, and
+  opening balances. Every file is checked row by row first (a dry run) and nothing is saved until it's clean.
+  See [docs/DATA_IMPORT.md](docs/DATA_IMPORT.md).
+- **Going live:** `python manage.py pilot_check` checks the server settings, staff roles, prices, the term's sections
+  and the students, and lists what's missing. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) sets up the live server
+  (PostgreSQL, HTTPS, email, backups, daily jobs) step by step, and
+  [docs/PILOT_TERM_RUNBOOK.md](docs/PILOT_TERM_RUNBOOK.md) is the checklist for the first real term.
+- **Forgot password?** on the sign-in page. Imported students and staff use it to choose their password.
+
+Every rule above is a setting the staff can change on screen, under *Registration settings*, *Billing settings*, *Tuition bands*, *Fee types*, *Refund tiers*, *Teaching settings*, *Records settings*, *Thesis settings* and *Stages*.
 
 Staff use Django's built-in **staff screens** (`/admin/`). Students sign in and see their record on the home page.
-
-The next phase adds thesis and dissertation tracking (until then, staff type the approval date on the student's program enrollment).
 
 ---
 
@@ -269,8 +284,22 @@ or use *Academic standing → Work out standing* after final grades are in. Your
 **Issue a transcript (Administrator).** *Transcript requests* in the top menu. A request shows why it can't be released
 yet (balance, hold). When it says *Yes*, click *Issue*, download the PDF and send it. Cancelling a request takes the fee off.
 
-**Confer a degree (Dean or Administrator).** *Graduation* in the top menu lists everyone eligible. For a master's or
-doctorate, first type the thesis/dissertation approval date on the student's program enrollment (staff screens).
+**Confer a degree (Dean or Administrator).** *Graduation* in the top menu lists everyone eligible. A master's or
+doctorate also needs the final thesis/dissertation approved (below).
+
+**Review a thesis or dissertation (Administrator).** *Theses* in the top menu: work waiting for review is at the top.
+Open it, download the file, and press *Approve* or *Return for changes* (comments required). To hand in a paper copy
+for a student, open their record and use the *Hand in* form yourself. Change a due date or title by opening the
+record in the staff screens. Students see their own under *Thesis*.
+
+**Change the thesis or dissertation stages.** *Staff screens → Stages*. Untick *Active* to drop a stage; change
+*Days before due* to move its deadline. The final due date (February 1) is in *Thesis settings*.
+
+**Import records from the old system.** See [docs/DATA_IMPORT.md](docs/DATA_IMPORT.md). In short:
+`python manage.py import_data --templates import_files`, fill them in, `python manage.py import_data import_files`
+to check, then add `--commit` to save.
+
+**Check the site is ready for a term.** `python manage.py pilot_check` (add `--local` on your own computer).
 
 **Make a database change.** After you edit a `models.py` file:
 
@@ -293,7 +322,7 @@ academics/     Programs, courses, prerequisites, curricula and terms.
   policy.py      Calendar rules (12-week terms, drop week, withdraw week...)
   catalog_data.py  Programs, curricula and prerequisites from the catalog
   data/courses.json  Course titles, credits and descriptions from the catalog
-  management/commands/  load_catalog and create_demo_data
+  management/commands/  load_catalog, create_demo_data and pilot_check
 students/      Student records, program enrollments and transfer credit
 registration/  Sections, registrations, holds, overrides
   services.py    Every registration rule (prerequisites, limits, drop/withdraw)
@@ -308,6 +337,11 @@ records/       GPA, academic standing, degree audit, graduation and transcripts 
   services.py    Every records rule (GPA and retakes, probation, audit matching, graduation checks, transcript release)
   pdf.py         Draws transcript PDFs (ReportLab)
   management/commands/update_standing.py  The daily academic-standing job
+theses/        Thesis and dissertation tracking (the /thesis/ pages)
+  services.py    Stages, due dates, hand-in and approval rules
+dataimport/    Spreadsheet import from the old system (the /import/ page and `import_data`)
+  importers.py   The templates and the checks for every column
+docs/          DATA_IMPORT.md, DEPLOYMENT.md, PILOT_TERM_RUNBOOK.md
 config/local_env.py  Creates .env on first run
 templates/     Web pages (sign-in, home)
 static/        Stylesheet
@@ -354,6 +388,8 @@ Nothing else changes; the driver is already in `requirements.txt`.
 
 ## Before going live
 
+Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) step by step, then run `python manage.py pilot_check`. In short:
+
 These matter because the site holds student records (FERPA):
 
 - In the server's `.env`: `DJANGO_DEBUG=False`, a long random `DJANGO_SECRET_KEY`
@@ -367,6 +403,7 @@ These matter because the site holds student records (FERPA):
   Back that folder up daily along with the database. Files are never served directly; every download checks
   that the person may see it.
 - Schedule `python manage.py process_incompletes` and `python manage.py update_standing` to run once a day.
+- Set the `EMAIL_*` lines in `.env` so password-reset emails go out.
 - Issued transcripts are kept in `media/transcripts/`; back it up with the rest of `media/`.
 
 ---

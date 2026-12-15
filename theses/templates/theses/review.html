@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Theses and dissertations · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Theses and dissertations</h1>
+  <h2>Waiting for review ({{ pending|length }})</h2>
+  <table>
+    <thead><tr><th>Handed in</th><th>Student</th><th>Stage</th><th></th></tr></thead>
+    <tbody>
+    {% for s in pending %}
+      <tr><td>{{ s.submitted_at|date:"M j, Y" }}</td><td>{{ s.project.enrollment.student }}</td><td>{{ s.project.get_kind_display }}: {{ s.stage.name }}</td>
+        <td><a href="{% url 'theses:project' s.project.pk %}">Review</a></td></tr>
+    {% empty %}
+      <tr><td colspan="4">Nothing to review.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>{% if show == "all" %}All{% else %}In progress{% endif %}{% if overdue_count %} · <span class="error">{{ overdue_count }} overdue</span>{% endif %}</h2>
+  <form method="get" class="inline">
+    <select name="show"><option value="in_progress" {% if show != "all" %}selected{% endif %}>In progress</option><option value="all" {% if show == "all" %}selected{% endif %}>All, including approved</option></select>
+    <button type="submit" class="secondary">Show</button>
+  </form>
+  <table>
+    <thead><tr><th>Student</th><th>Program</th><th>Title</th><th>Current stage</th><th>Stage due</th><th>Final due</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><a href="{% url 'theses:project' r.project.pk %}">{{ r.project.enrollment.student }}</a></td>
+        <td>{{ r.project.enrollment.program.code }}</td>
+        <td>{{ r.project.title|default:"-" }}</td>
+        <td>{% if r.current %}{{ r.current.stage.name }} <span class="muted">({{ r.current.state_display|lower }})</span>{% else %}-{% endif %}</td>
+        <td>{% if r.current %}{{ r.current.due|date:"M j, Y" }}{% if r.overdue %} <span class="error">overdue</span>{% endif %}{% else %}-{% endif %}</td>
+        <td>{{ r.project.due_date|date:"M j, Y" }}</td>
+        <td>{{ r.project.get_status_display }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7">No master's or doctoral students yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -50,6 +50,11 @@ class Student(models.Model):
             super().save(update_fields=["student_number"])
 
     @property
+    def has_final_project(self):
+        """True if any of the student's programs has a thesis or dissertation (shows the Thesis link)."""
+        return self.enrollments.exclude(program__final_project="").exclude(status="withdrawn").exists()
+
+    @property
     def active_enrollments(self):
         return self.enrollments.filter(status=ProgramEnrollment.Status.ACTIVE)
 
