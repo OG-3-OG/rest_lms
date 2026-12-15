@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "registration",
     "billing",
     "teaching",
+    "records",
 ]
 
 MIDDLEWARE = [

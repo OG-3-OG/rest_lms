@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Request a transcript · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Request a transcript</h1>
+  <p>Each copy costs {% if fee %}${{ fee|floatformat:2 }}{% else %}the transcript fee{% endif %}; it is added to your account when you send this request.
+     The registrar releases the transcript once your account is paid in full{% if balance > 0 %} (your balance is now ${{ balance|floatformat:2 }}, before this fee){% endif %}.</p>
+  {% if financial_hold %}<p class="error">Your account has a financial hold. You can still send the request; it will wait until the hold is cleared.</p>{% endif %}
+  <form method="post" class="stacked">{% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit">Send request</button>
+    <a href="{% url 'records:mine' %}" class="cancel">Cancel</a>
+  </form>
+</section>
+{% endblock %}

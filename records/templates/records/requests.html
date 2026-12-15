@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Transcript requests · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Transcript requests</h1>
+  <p class="muted">Issue a transcript once nothing blocks it. Official copies are sent sealed to the named party; unofficial copies go to the student. The issued PDF is kept exactly as sent.</p>
+  <table>
+    <thead><tr><th>Requested</th><th>Student</th><th>Kind</th><th>Send to</th><th>Can it be released?</th><th></th></tr></thead>
+    <tbody>
+    {% for r in waiting %}
+      <tr>
+        <td>{{ r.requested_at|date:"M j, Y" }}</td>
+        <td><a href="{% url 'records:student' r.student.pk %}">{{ r.student }}</a><br><span class="muted">Signed: {{ r.signature }}</span></td>
+        <td>{{ r.kind_label }}{% if r.copies > 1 %} × {{ r.copies }}{% endif %}</td>
+        <td>{{ r.recipient_name }}<br><span class="muted">{{ r.get_delivery_display }}{% if r.delivery == "mail" %}: {{ r.recipient_address|linebreaksbr }}{% elif r.delivery == "email" %}: {{ r.recipient_email }}{% endif %}</span></td>
+        <td>{% for p in r.problems %}<span class="error">{{ p }}</span><br>{% empty %}Yes{% endfor %}</td>
+        <td>
+          {% if not r.problems %}<form method="post" action="{% url 'records:issue' r.pk %}">{% csrf_token %}<button type="submit" class="small">Issue</button></form>{% endif %}
+          <form method="post" action="{% url 'records:cancel' r.pk %}">{% csrf_token %}<input type="text" name="note" placeholder="Reason" size="10"><button type="submit" class="small secondary">Cancel</button></form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6">No requests waiting.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>Issued and cancelled</h2>
+  <table>
+    <thead><tr><th>Requested</th><th>Student</th><th>Kind</th><th>Send to</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for r in recent %}
+      <tr><td>{{ r.requested_at|date:"M j, Y" }}</td><td>{{ r.student }}</td><td>{{ r.kind_label }}</td><td>{{ r.recipient_name }}</td>
+          <td>{{ r.get_status_display }}{% if r.issued_at %} {{ r.issued_at|date:"M j, Y" }} by {{ r.issued_by.get_full_name|default:r.issued_by.username }} · code {{ r.verification_code }}{% endif %}{% if r.staff_note %} · {{ r.staff_note }}{% endif %}</td>
+          <td>{% if r.pdf %}<a href="{% url 'records:issued_pdf' r.pk %}">PDF</a>{% endif %}</td></tr>
+    {% empty %}
+      <tr><td colspan="6">None yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -55,6 +55,8 @@ TEACHING_RECORDS = [
     )
 ]
 TEACHING_SETTINGS = [("teaching", "teachingsettings")]
+RECORDS = [("records", "termstanding"), ("records", "transcriptrequest")]
+RECORDS_SETTINGS = [("records", "recordssettings")]
 ALL_ACTIONS = ["add", "change", "delete", "view"]
 
 APPROVE_ADVISEES = "registration.approve_registration"
@@ -64,6 +66,11 @@ MANAGE_ANY_SECTION = "teaching.manage_any_section"     # run any section's cours
 CHANGE_FINAL_GRADE = "teaching.change_final_grade"     # change a submitted grade; extend an Incomplete
 VIEW_ATTENDANCE_FLAGS = "teaching.view_attendance_flags"
 REOPEN_FINAL_GRADES = "teaching.delete_finalgradesubmission"
+VIEW_ANY_RECORD = "records.view_any_record"            # any student's academic record, audit, transcript preview
+VIEW_ADVISEE_RECORD = "records.view_advisee_record"    # advisees' records only
+ISSUE_TRANSCRIPT = "records.issue_transcript"
+REVIEW_STANDING = "records.review_standing"
+CONFER_DEGREE = "records.confer_degree"
 
 # "app_label.codename" permission strings for each role.
 ROLE_PERMISSIONS = {
@@ -76,6 +83,9 @@ ROLE_PERMISSIONS = {
         + _perms(REGISTRATION, ["change", "view"])
         + _perms(OVERRIDE + REGISTRATION_SETTINGS + LEDGER + PRICE_TABLES + ONLINE_PAYMENTS, ["view"])
         + [APPROVE_ANY]
+        # Records: the registrar's office. Issues transcripts, confers degrees, keeps transfer credit.
+        + _perms(RECORDS + RECORDS_SETTINGS, ["view"])
+        + [VIEW_ANY_RECORD, ISSUE_TRANSCRIPT, CONFER_DEGREE]
     ),
     # Enters each term's first class date, manages prerequisites, sets up sections,
     # grants overrides, approves drops and withdrawals, and sets the registration rules.
@@ -92,11 +102,15 @@ ROLE_PERMISSIONS = {
         + _perms(TEACHING_RECORDS, ["view"])
         + _perms(TEACHING_SETTINGS, ["change", "view"])
         + [MANAGE_ANY_SECTION, CHANGE_FINAL_GRADE, VIEW_ATTENDANCE_FLAGS, REOPEN_FINAL_GRADES]
+        # Records: reviews probation and dismissal referrals, confers degrees, sets the records rules.
+        + _perms(RECORDS, ["view"])
+        + _perms(RECORDS_SETTINGS, ["change", "view"])
+        + [VIEW_ANY_RECORD, REVIEW_STANDING, CONFER_DEGREE]
     ),
     # Looks up students and approves their advisees' registrations.
     ADVISOR: (
         _perms(ACADEMIC_MODELS + STUDENT_MODELS + SECTION + REGISTRATION + HOLD, ["view"])
-        + [APPROVE_ADVISEES]
+        + [APPROVE_ADVISEES, VIEW_ADVISEE_RECORD]
     ),
     # Sees the course catalog, terms and section rosters. Runs their own sections on the
     # course pages (/courses/): syllabus, materials, assignments, gradebook, attendance, final grades.
@@ -109,6 +123,7 @@ ROLE_PERMISSIONS = {
         + _perms([("billing", "paymentplan")], ["change", "delete"])
         + _perms(PRICE_TABLES, ["add", "change", "view"])
         + _perms(HOLD, ALL_ACTIONS)
+        + _perms([("records", "transcriptrequest")], ["view"])
     ),
     # Students use the student portal, not the admin screens.
     STUDENT: [],

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Graduation · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Graduation</h1>
+  <p>{{ eligible_count }} of {{ total }} active enrollment{{ total|pluralize }} eligible to graduate.</p>
+  <form method="get" class="inline">
+    <select name="program"><option value="">All programs</option>{% for p in programs %}<option value="{{ p.code }}" {% if p.code == program %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select>
+    <select name="show"><option value="eligible" {% if show == "eligible" %}selected{% endif %}>Eligible only</option><option value="all" {% if show == "all" %}selected{% endif %}>Everyone</option></select>
+    <button type="submit" class="secondary">Show</button>
+  </form>
+  <table>
+    <thead><tr><th>Student</th><th>Program</th><th class="num">Done</th><th>Still needed</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><a href="{% url 'records:student' r.enrollment.student.pk %}">{{ r.enrollment.student }}</a></td>
+        <td>{{ r.enrollment.program.name }}</td>
+        <td class="num">{{ r.audit.percent_done }}%</td>
+        <td>{% for c in r.missing %}{{ c.label }}: <span class="muted">{{ c.detail }}</span>{% if not forloop.last %}<br>{% endif %}{% empty %}Nothing{% endfor %}</td>
+        <td>{% if r.eligible %}<form method="post" action="{% url 'records:confer' r.enrollment.pk %}">{% csrf_token %}<button type="submit" class="small">Confer</button></form>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">Nobody to show.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>Recently conferred</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Student</th><th>Program</th><th>Honors</th><th>By</th></tr></thead>
+    <tbody>
+    {% for e in conferred %}
+      <tr><td>{{ e.completed_on|date:"M j, Y" }}</td><td>{{ e.student }}</td><td>{{ e.program.name }}</td><td>{{ e.honors|default:"-" }}</td><td>{{ e.conferred_by.get_full_name|default:e.conferred_by.username|default:"-" }}</td></tr>
+    {% empty %}
+      <tr><td colspan="5">None yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

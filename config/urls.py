@@ -10,6 +10,7 @@ urlpatterns = [
     path("register/", include("registration.urls")),
     path("account/", include("billing.urls")),
     path("courses/", include("teaching.urls")),
+    path("records/", include("records.urls")),
     # Staff screens.
     path("admin/", admin.site.urls),
 ]

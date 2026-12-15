@@ -10,7 +10,7 @@
 <section class="card">
   <h2>Your student record</h2>
   <p>Student number: <strong>{{ student.student_number }}</strong> · Status: {{ student.get_status_display }}</p>
-  <p><a href="{% url 'teaching:my_courses' %}">My courses</a> · <a href="{% url 'registration:home' %}">Register for courses</a> · <a href="{% url 'billing:account' %}">Account statement</a>{% if balance %} (balance ${{ balance|floatformat:2 }}){% endif %}</p>
+  <p><a href="{% url 'teaching:my_courses' %}">My courses</a> · <a href="{% url 'registration:home' %}">Register for courses</a> · <a href="{% url 'billing:account' %}">Account statement</a>{% if balance %} (balance ${{ balance|floatformat:2 }}){% endif %} · <a href="{% url 'records:mine' %}">Academic record, degree audit and transcripts</a></p>
   {% if financial_hold %}<p class="error">Your account has a financial hold. Grades, transcripts, final exams and diplomas are held until the past-due balance is paid.</p>{% endif %}
   {% if student.advisor %}<p>Advisor: {{ student.advisor.get_full_name|default:student.advisor.username }}</p>{% endif %}
   <h3>Programs</h3>
