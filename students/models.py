@@ -4,6 +4,7 @@ or associate through the Doctor of Ministry.
 """
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 
 from accounts.roles import ADVISOR
@@ -69,6 +70,15 @@ class ProgramEnrollment(models.Model):
     )
     started_on = models.DateField(null=True, blank=True)
     completed_on = models.DateField(null=True, blank=True, help_text="Date the degree or certificate was conferred.")
+    final_project_approved_on = models.DateField(
+        null=True, blank=True, verbose_name="thesis/dissertation approved on",
+        help_text="Master's and doctoral programs: the date the Administrator approved the final thesis or dissertation. "
+                  "Graduation waits for it.",
+    )
+    honors = models.CharField(max_length=40, blank=True, help_text="Graduation honors, filled in when the degree is conferred.")
+    conferred_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+", editable=False,
+    )
 
     class Meta:
         ordering = ["student", "started_on"]
@@ -92,6 +102,14 @@ class TransferCredit(models.Model):
     and can meet prerequisites. Never counted in the RLST GPA.
     """
 
+    class Source(models.TextChoices):
+        TRANSFER = "transfer", "Transfer from another school"
+        LIFE_EXPERIENCE = "life_experience", "Life experience (ministry)"
+
+    class Level(models.TextChoices):
+        UNDERGRADUATE = "undergraduate", "Undergraduate"
+        GRADUATE = "graduate", "Graduate"
+
     class Grade(models.TextChoices):
         A = "A", "A"
         B = "B", "B"
@@ -99,18 +117,39 @@ class TransferCredit(models.Model):
         S = "S", "S (life experience / pass)"
 
     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="transfer_credits")
+    source = models.CharField(max_length=20, choices=Source.choices, default=Source.TRANSFER)
     institution = models.CharField(max_length=200, help_text='School name, or "Life experience".')
     description = models.CharField(max_length=200, blank=True, help_text="Course title at the other school.")
     course = models.ForeignKey(
         "academics.Course", on_delete=models.PROTECT, null=True, blank=True, related_name="+",
         help_text="The RLST course it counts as (blank = general elective credit; CLE 400/500/600 for life experience).",
     )
+    level = models.CharField(
+        max_length=20, choices=Level.choices, default=Level.UNDERGRADUATE,
+        help_text="For credit with no matching RLST course: which elective pool it can fill in the degree audit.",
+    )
     credits = models.PositiveIntegerField()
-    grade = models.CharField(max_length=1, choices=Grade.choices, help_text="Only C or better transfers.")
+    grade = models.CharField(
+        max_length=1, choices=Grade.choices, help_text="Only C or better transfers. Life-experience credit is always S.",
+    )
     accepted_on = models.DateField()
+    evaluated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+    )
+    notes = models.CharField(max_length=255, blank=True, help_text="e.g. which transcript or ministry resume it came from.")
 
     class Meta:
         ordering = ["student", "accepted_on"]
+
+    def clean(self):
+        if self.source == self.Source.LIFE_EXPERIENCE and self.grade and self.grade != self.Grade.S:
+            raise ValidationError({"grade": "Life-experience credit is recorded with grade S."})
+        if self.course_id and self.course.is_graduate and self.level != self.Level.GRADUATE:
+            self.level = self.Level.GRADUATE
+
+    @property
+    def is_life_experience(self):
+        return self.source == self.Source.LIFE_EXPERIENCE
 
     def __str__(self):
         what = self.course.code if self.course else self.description or "credit"

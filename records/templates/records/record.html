@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Academic record · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{% if is_self %}My academic record{% else %}Academic record: {{ student.user.get_full_name|default:student.user.username }}{% endif %}</h1>
+  <p>{{ student.user.get_full_name|default:student.user.username }} · {{ student.student_number }} · {{ student.get_status_display }}{% if student.advisor %} · Advisor: {{ student.advisor.get_full_name|default:student.advisor.username }}{% endif %}</p>
+  {% if financial_hold %}<p class="error">Financial hold: grades, transcripts and diplomas are held until the past-due balance is paid.</p>{% endif %}
+  {% if hidden %}
+    <p>Your grades and GPA will show here again once the hold is cleared. <a href="{% url 'billing:account' %}">See your account</a>.</p>
+  {% else %}
+    <table class="summary">
+      <tr><th>Cumulative RLST GPA</th><td><strong>{{ transcript.totals.gpa|default:"-" }}</strong></td></tr>
+      <tr><th>RLST credits earned</th><td>{{ transcript.totals.earned }} (attempted {{ transcript.totals.attempted }})</td></tr>
+      <tr><th>Transfer credits</th><td>{{ transcript.totals.transfer }}</td></tr>
+      <tr><th>Total credits earned</th><td>{{ transcript.totals.total_earned }}</td></tr>
+      <tr><th>Academic standing</th><td>{% if standing %}{{ standing.get_standing_display }} after {{ standing.term }}{% if standing.reason %}<br><span class="muted">{{ standing.reason }}</span>{% endif %}{% else %}Good standing{% endif %}</td></tr>
+    </table>
+    {% if not is_self %}<p><a class="button" href="{% url 'records:preview_pdf' student.pk %}">Preview transcript PDF</a> <span class="muted">(marked "not a transcript")</span></p>{% endif %}
+    {% if is_self %}<p class="muted">This page is your record, not a transcript. Transcripts are issued by the registrar on request.</p>{% endif %}
+  {% endif %}
+</section>
+
+{% if is_self %}
+<section class="card">
+  <h2>Transcripts</h2>
+  <p>Official transcripts go in a sealed envelope to a school, employer or other party. Unofficial transcripts come to you.
+     Each costs {% if fee %}${{ fee|floatformat:2 }}{% else %}the transcript fee{% endif %} and is released once your account is paid in full.</p>
+  <p><a class="button" href="{% url 'records:request' %}">Request a transcript</a></p>
+  {% if requests %}
+  <table>
+    <thead><tr><th>Requested</th><th>Kind</th><th>Send to</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for r in requests %}
+      <tr>
+        <td>{{ r.requested_at|date:"M j, Y" }}</td><td>{{ r.kind_label }}{% if r.copies > 1 %} × {{ r.copies }}{% endif %}</td>
+        <td>{{ r.recipient_name }} ({{ r.get_delivery_display }})</td>
+        <td>{{ r.get_status_display }}{% if r.issued_at %} {{ r.issued_at|date:"M j, Y" }}{% endif %}</td>
+        <td>
+          {% if r.status == "waiting" %}<form method="post" action="{% url 'records:cancel' r.pk %}">{% csrf_token %}<button type="submit" class="small secondary">Cancel</button></form>{% endif %}
+          {% if r.status == "issued" and r.kind == "unofficial" %}<a href="{% url 'records:issued_pdf' r.pk %}">Download PDF</a>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if not hidden %}
+{% for a in audits %}
+<section class="card">
+  <h2>Degree audit: {{ a.enrollment.program.name }}</h2>
+  <p>{{ a.enrollment.get_status_display }}{% if a.enrollment.completed_on %}, conferred {{ a.enrollment.completed_on|date:"M j, Y" }}{% if a.enrollment.honors %} ({{ a.enrollment.honors }}){% endif %}{% endif %}
+     · {{ a.audit.program_credits }} of {{ a.audit.program.credits_required }} program credits done ({{ a.audit.percent_done }}%){% if a.audit.program_credits_planned != a.audit.program_credits %}, {{ a.audit.program_credits_planned }} with courses in progress{% endif %}
+     · Transfer counted: {{ a.audit.transfer_applied }} of {{ a.audit.transfer_cap }} allowed</p>
+  <table>
+    <thead><tr><th>Year</th><th>Requirement</th><th class="num">Credits</th><th>Met by</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for line in a.audit.lines %}
+      <tr>
+        <td>{{ line.year|default:"" }}</td>
+        <td>{{ line.label }}</td>
+        <td class="num">{{ line.planned_credits }} / {{ line.credits_display }}</td>
+        <td>{% for ap in line.applied %}{{ ap.item.label }} <span class="muted">({{ ap.item.grade }}, {{ ap.credits }} cr, {{ ap.item.source }}{% if ap.item.source == "RLST" %} {{ ap.item.when }}{% endif %})</span>{% if not forloop.last %}<br>{% endif %}{% empty %}-{% endfor %}</td>
+        <td class="{% if line.status == 'missing' %}error{% endif %}">{{ line.status_display }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if a.audit.unused %}<p class="muted">Not used in this program: {% for i in a.audit.unused %}{{ i.label }} ({{ i.credits }} cr){% if not forloop.last %}; {% endif %}{% endfor %}.</p>{% endif %}
+  {% if a.checks %}
+  <h3>Graduation check {% if a.eligible %}<span class="tag">Eligible to graduate</span>{% endif %}</h3>
+  <ul>
+    {% for c in a.checks %}<li>{% if c.ok %}✓{% else %}✗{% endif %} {{ c.label }}: <span class="{% if not c.ok %}error{% else %}muted{% endif %}">{{ c.detail }}</span></li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endfor %}
+
+<section class="card">
+  <h2>Courses by term</h2>
+  {% if transcript.transfer_credits %}
+  <h3>Transfer and life-experience credit</h3>
+  <table>
+    <thead><tr><th>Source</th><th>Course</th><th>Counts as</th><th>Grade</th><th class="num">Credits</th></tr></thead>
+    <tbody>
+    {% for t in transcript.transfer_credits %}
+      <tr><td>{% if t.is_life_experience %}Life experience{% else %}{{ t.institution }}{% endif %}</td><td>{{ t.description|default:"-" }}</td>
+          <td>{% if t.course %}{{ t.course.code }} {{ t.course.title }}{% else %}{{ t.get_level_display }} elective credit{% endif %}</td><td>{{ t.grade }}</td><td class="num">{{ t.credits }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% for block in transcript.terms %}
+  <h3>{{ block.term }}</h3>
+  <table>
+    <thead><tr><th>Course</th><th>Title</th><th>Grade</th><th class="num">Attempted</th><th class="num">Earned</th><th class="num">Quality pts</th></tr></thead>
+    <tbody>
+    {% for at in block.attempts %}
+      <tr><td>{{ at.course.code }}</td><td>{{ at.course.title }}{% if at.replaced %} <span class="muted">(R: replaced by retake)</span>{% elif at.is_retake %} <span class="muted">(retake)</span>{% endif %}</td>
+          <td>{{ at.grade_display }}</td><td class="num">{{ at.attempted_credits }}</td><td class="num">{{ at.earned_credits }}</td><td class="num">{% if at.counts_in_gpa %}{{ at.quality_points }}{% else %}-{% endif %}</td></tr>
+    {% endfor %}
+      <tr class="muted"><td></td><td>Term GPA {{ block.term_summary.gpa|default:"-" }} · Cumulative GPA {{ block.cumulative.gpa|default:"-" }}{% if block.standing and block.standing.standing != "good" %} · <strong>{{ block.standing.get_standing_display }}</strong>{% endif %}</td><td></td><td class="num">{{ block.term_summary.attempted }}</td><td class="num">{{ block.term_summary.earned }}</td><td class="num">{{ block.term_summary.quality_points }}</td></tr>
+    </tbody>
+  </table>
+  {% empty %}
+  <p>No courses on record yet.</p>
+  {% endfor %}
+  <p class="muted">IP = in progress. (R) = grade replaced by a later retake: both stay on the record, only the retake grade is in the GPA. D earns quality points but no credit. S/U, WP/WF, I and AU are not in the GPA.</p>
+</section>
+{% endif %}
+
+{% if not is_self and requests %}
+<section class="card">
+  <h2>Transcript requests</h2>
+  <ul>{% for r in requests %}<li>{{ r.requested_at|date:"M j, Y" }}: {{ r.kind_label }} to {{ r.recipient_name }} ({{ r.get_status_display }})</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

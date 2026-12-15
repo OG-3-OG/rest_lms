@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Academic standing · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Academic standing</h1>
+  <p class="muted">Probation: cumulative GPA under {{ settings.probation_gpa_below_threshold }} (fewer than {{ settings.probation_credit_threshold }} credits attempted) or under {{ settings.probation_gpa }}.
+     Referred to the Dean: under {{ settings.dismissal_review_gpa }} after {{ settings.dismissal_review_credits }} credits attempted, or GPA up by less than {{ settings.probation_min_improvement }} while on probation. Dismissal is your decision, never automatic.</p>
+  {% if terms %}
+  <form method="get" class="inline">
+    <label for="term">Term</label>
+    <select name="term" id="term">{% for t in terms %}<option value="{{ t.pk }}" {% if t == term %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+    <button type="submit" class="secondary">Show</button>
+  </form>
+  <form method="post" class="inline">{% csrf_token %}<button type="submit">Work out standing for {{ term }}</button>
+    <span class="muted">Run after final grades are in. Safe to run again; your decisions are kept.</span></form>
+  {% else %}<p>No terms yet.</p>{% endif %}
+</section>
+{% if term %}
+<section class="card">
+  <h2>{{ term }}: probation and Dean review</h2>
+  <p>{{ good }} student{{ good|pluralize }} in good standing.</p>
+  <table>
+    <thead><tr><th>Student</th><th>Standing</th><th class="num">Term GPA</th><th class="num">Cum. GPA</th><th class="num">Attempted</th><th>Why</th><th>Decision</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><a href="{% url 'records:student' r.student.pk %}">{{ r.student }}</a></td>
+        <td>{{ r.get_standing_display }}</td><td class="num">{{ r.term_gpa|default:"-" }}</td><td class="num">{{ r.cumulative_gpa|default:"-" }}</td><td class="num">{{ r.credits_attempted }}</td>
+        <td>{{ r.reason }}</td>
+        <td>
+          {% if r.dean_decision %}{{ r.get_dean_decision_display }}{% if r.dean_note %}: {{ r.dean_note }}{% endif %}<br><span class="muted">{{ r.decided_by.get_full_name|default:r.decided_by.username }}, {{ r.decided_on|date:"M j, Y" }}</span>{% endif %}
+          <form method="post" action="{% url 'records:decision' r.pk %}">{% csrf_token %}
+            <select name="decision">{% for value, label in decision_form.fields.decision.choices %}<option value="{{ value }}" {% if value == r.dean_decision %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            <input type="text" name="note" placeholder="Note" value="{{ r.dean_note }}" size="12">
+            <button type="submit" class="small">Save</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7">Nobody on probation for {{ term }}{% if not good %} (or standing hasn't been worked out yet){% endif %}.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

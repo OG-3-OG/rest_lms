@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Student records · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Student records</h1>
+  <form method="get" class="inline"><input type="text" name="q" value="{{ q }}" placeholder="Name, student number or email"><button type="submit">Search</button></form>
+  <table>
+    <thead><tr><th>Student number</th><th>Name</th><th>Status</th><th>Advisor</th></tr></thead>
+    <tbody>
+    {% for s in students %}
+      <tr><td><a href="{% url 'records:student' s.pk %}">{{ s.student_number }}</a></td><td><a href="{% url 'records:student' s.pk %}">{{ s.user.get_full_name|default:s.user.username }}</a></td><td>{{ s.get_status_display }}</td><td>{{ s.advisor.get_full_name|default:"-" }}</td></tr>
+    {% empty %}
+      <tr><td colspan="4">No students found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

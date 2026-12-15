@@ -34,11 +34,21 @@ The Learning Management System for **Redeeming Love School of Theology**, built 
 - **Incompletes:** an I needs the grade earned so far. It becomes that grade 2 weeks after the term ends, unless the Dean extends it on the *Incompletes* page (up to 1 year). If the extension runs out it stays I and the course must be retaken.
 - **Financial holds:** a student with a financial hold can't see final grades until it is cleared.
 
-Every rule above is a setting the staff can change on screen, under *Registration settings*, *Billing settings*, *Tuition bands*, *Fee types*, *Refund tiers* and *Teaching settings*.
+**Phase 4 (academic records and transcripts)** adds:
+
+- **GPA:** one lifetime RLST GPA from AA through DMin. A 4, B 3, C 2, D 1 (no credit), F 0. S/U, WP/WF, I and audits are not in it, and neither is transfer credit. When a course is retaken, both grades stay on the record but only the retake grade counts.
+- **Academic standing:** after each term the Dean clicks *Work out standing* on the *Academic standing* page (or the daily `update_standing` job does it). Probation: cumulative GPA under 1.8 with fewer than 48 credits attempted, or under 2.0 from 48. Students still under 2.0 after 72 credits, or who don't improve while on probation, are **referred to the Dean**, who records the decision (continue, drop from the program, reinstate). Nothing is automatic.
+- **Degree audit:** for each program, every required course and elective pool with what meets it (RLST courses, transfer and life-experience credit), courses in progress, the transfer limit (credits required minus the residency minimum; none for Chaplaincy) and the credit totals.
+- **Graduation:** a checklist per student (curriculum done, program and cumulative credits, residency, 2.0 GPA, thesis/dissertation approved, no financial hold). The *Graduation* page lists who is eligible; one click confers the degree, records the date and the honors (Cum Laude 3.50, Magna 3.65, Summa 3.90) and marks the student graduated.
+- **Transcripts:** students request an official (sealed, to a third party) or unofficial (to themselves) transcript under *My record*, signing the release with their typed name. The $15 fee per copy goes on their account. The registrar issues it on the *Transcript requests* page once the account is paid in full and there's no financial hold; the PDF is kept exactly as issued, with a verification code. Staff can preview any student's record as a PDF marked "not a transcript".
+- **Transfer and life-experience credit:** recorded under *Staff screens → Transfer credits* (or on the student), with the source, the RLST course it counts as (or undergraduate/graduate elective credit) and who evaluated it.
+- **My record:** students see their GPA, standing, degree audit, graduation check and courses by term. A financial hold hides it until the balance is paid.
+
+Every rule above is a setting the staff can change on screen, under *Registration settings*, *Billing settings*, *Tuition bands*, *Fee types*, *Refund tiers*, *Teaching settings* and *Records settings*.
 
 Staff use Django's built-in **staff screens** (`/admin/`). Students sign in and see their record on the home page.
 
-Later phases add transcripts, GPA, probation and honors, the degree audit, and thesis tracking.
+The next phase adds thesis and dissertation tracking (until then, staff type the approval date on the student's program enrollment).
 
 ---
 
@@ -253,6 +263,15 @@ term) and the reason.
 **Apply the Incomplete deadlines.** Run `python manage.py process_incompletes` once a day on the live server
 (your host's scheduler or cron). It's safe to run any number of times.
 
+**Work out academic standing.** Run `python manage.py update_standing` once a day (it handles terms that have ended),
+or use *Academic standing → Work out standing* after final grades are in. Your decisions are kept when it runs again.
+
+**Issue a transcript (Administrator).** *Transcript requests* in the top menu. A request shows why it can't be released
+yet (balance, hold). When it says *Yes*, click *Issue*, download the PDF and send it. Cancelling a request takes the fee off.
+
+**Confer a degree (Dean or Administrator).** *Graduation* in the top menu lists everyone eligible. For a master's or
+doctorate, first type the thesis/dissertation approval date on the student's program enrollment (staff screens).
+
 **Make a database change.** After you edit a `models.py` file:
 
 ```
@@ -285,6 +304,10 @@ teaching/      Course pages, syllabi, materials, announcements, assignments, gra
                attendance, final grades and Incompletes (the /courses/ pages)
   services.py    Every teaching rule (grade math, letter scale, absence flags, grade changes)
   management/commands/process_incompletes.py  The daily Incomplete job
+records/       GPA, academic standing, degree audit, graduation and transcripts (the /records/ pages)
+  services.py    Every records rule (GPA and retakes, probation, audit matching, graduation checks, transcript release)
+  pdf.py         Draws transcript PDFs (ReportLab)
+  management/commands/update_standing.py  The daily academic-standing job
 config/local_env.py  Creates .env on first run
 templates/     Web pages (sign-in, home)
 static/        Stylesheet
@@ -343,7 +366,8 @@ These matter because the site holds student records (FERPA):
 - Uploaded files (syllabi, materials, student work) are kept in `media/` (or `DJANGO_MEDIA_ROOT` in `.env`).
   Back that folder up daily along with the database. Files are never served directly; every download checks
   that the person may see it.
-- Schedule `python manage.py process_incompletes` to run once a day.
+- Schedule `python manage.py process_incompletes` and `python manage.py update_standing` to run once a day.
+- Issued transcripts are kept in `media/transcripts/`; back it up with the rest of `media/`.
 
 ---
 

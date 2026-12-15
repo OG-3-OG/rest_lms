@@ -21,7 +21,7 @@ from billing import services as billing
 from billing.models import AccountEntry
 from registration import services as registration_services
 from registration.models import Registration, Section
-from students.models import ProgramEnrollment, Student
+from students.models import ProgramEnrollment, Student, TransferCredit
 from teaching import services as teaching
 from teaching.models import Announcement, Assignment, CoursePage, GradeCategory, Material
 
@@ -90,11 +90,34 @@ class Command(BaseCommand):
         )
 
         self.add_teaching_demo(term, student, users)
+        self.add_records_demo(student, users)
 
         self.stdout.write(self.style.SUCCESS("Demo data ready. Sign in with any of these usernames:"))
         for username, *_rest, role in DEMO_USERS:
             self.stdout.write(f"  {username:<14} ({role})")
         self.stdout.write(f"Password for all of them: {DEMO_PASSWORD}")
+
+    def add_records_demo(self, student, users):
+        """A finished Fall 2026 term with grades, and one transfer course, so the academic record has something to show."""
+        fall, _ = Term.objects.get_or_create(
+            season=Term.Season.FALL, year=2026,
+            defaults={"first_class_date": date(2026, 9, 7), "registration_night": date(2026, 9, 3)},
+        )
+        for code, grade in (("BTH 1400", "A"), ("NTS 1100", "B"), ("NTS 1200", "A")):
+            section, _ = Section.objects.get_or_create(
+                course=Course.objects.get(code=code), term=fall, section_code="A",
+                defaults={"instructor": users[roles.INSTRUCTOR], "meeting_days": "Tuesday", "meeting_time": "7:00-9:30 PM"},
+            )
+            Registration.objects.get_or_create(
+                student=student, section=section,
+                defaults={"credits": 3, "grade": grade, "status": Registration.Status.REGISTERED,
+                          "requested_on": fall.registration_night, "approved_by": users[roles.ADVISOR]},
+            )
+        TransferCredit.objects.get_or_create(
+            student=student, course=Course.objects.get(code="BTH 1300"),
+            defaults={"institution": "Grace Bible Institute", "description": "Doctrine II", "credits": 3, "grade": "B",
+                      "accepted_on": date(2026, 8, 20), "evaluated_by": users[roles.ADMINISTRATOR]},
+        )
 
     def add_teaching_demo(self, term, student, users):
         """Register the demo student in one Winter 2026 course and fill its course page, so every role has something to see."""

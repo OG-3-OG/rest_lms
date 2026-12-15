@@ -4,3 +4,4 @@ dj-database-url>=2.2      # reads DATABASE_URL
 python-dotenv>=1.0        # loads settings from .env
 psycopg[binary]>=3.2      # PostgreSQL driver (not needed for SQLite, but harmless)
 stripe>=15,<18            # card payments (Stripe Checkout)
+reportlab>=4.4,<6       # transcript PDFs
