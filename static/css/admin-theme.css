@@ -1,0 +1,43 @@
+/* Light RLST theme for the Django staff screens (/admin/), matching static/css/site.css. */
+:root, html[data-theme="light"] {
+  --primary: #177fc2;
+  --secondary: #393766;
+  --accent: #b9d8f0;
+  --header-color: #b9d8f0;
+  --header-branding-color: #fff;
+  --header-bg: #2a2850;
+  --header-link-color: #fff;
+  --breadcrumbs-bg: #393766;
+  --breadcrumbs-fg: #c9c8e6;
+  --breadcrumbs-link-fg: #fff;
+  --link-fg: #12679e;
+  --link-hover-color: #393766;
+  --link-selected-fg: #393766;
+  --selected-bg: #e8f2fa;
+  --selected-row: #fdf8e3;
+  --button-bg: #393766;
+  --button-hover-bg: #2a2850;
+  --default-button-bg: #177fc2;
+  --default-button-hover-bg: #12679e;
+  --object-tools-bg: #5d6679;
+  --object-tools-hover-bg: #393766;
+}
+html[data-theme="dark"] {
+  --primary: #177fc2;
+  --secondary: #393766;
+  --header-bg: #1f1d3d;
+  --header-branding-color: #fff;
+  --breadcrumbs-bg: #2a2850;
+  --button-bg: #393766;
+  --default-button-bg: #177fc2;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] { --header-bg: #1f1d3d; --breadcrumbs-bg: #2a2850; --button-bg: #393766; --default-button-bg: #177fc2; --header-branding-color: #fff; }
+}
+#header { background: linear-gradient(90deg, #1f1d3d, #393766 60%, #3c4f8f); border-bottom: 3px solid #177fc2; padding: 12px 40px; }
+#site-name a { display: flex; align-items: center; gap: 12px; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 600; letter-spacing: 0.01em; }
+#site-name img { border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3); }
+#site-name small { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.14em; color: #b9d8f0; padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, 0.3); }
+.module h2, .module caption, .inline-group h2 { background: #393766; }
+#nav-sidebar .current-model { background: #e8f2fa; }
+.button, input[type=submit], input[type=button], .submit-row input, a.button { border-radius: 6px; }
