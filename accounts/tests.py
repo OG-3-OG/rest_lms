@@ -82,3 +82,25 @@ class StaffScreenTests(TestCase):
         self.assertTrue(bursar.has_perm("billing.add_accountentry"))
         self.assertFalse(bursar.has_perm("billing.change_accountentry"))
         self.assertFalse(advisor.has_perm("billing.view_accountentry"))
+
+
+class SidebarTests(TestCase):
+    """The sidebar shows only the links a role may use, and highlights the current page."""
+
+    def test_dean_sees_office_links_and_current_page(self):
+        user = User.objects.create_user("dean3", password="x-long-password", is_staff=True)
+        user.groups.add(Group.objects.get(name=roles.DEAN))
+        self.client.force_login(user)
+        page = self.client.get(reverse("teaching:flags"))
+        groups = {g["heading"]: [i["label"] for i in g["items"]] for g in page.context["nav_groups"]}
+        self.assertIn("Attendance flags", groups["Faculty & office"])
+        self.assertIn("Staff screens", groups["Administration"])
+        self.assertNotIn("Import data", groups["Administration"])
+        active = [i["label"] for g in page.context["nav_groups"] for i in g["items"] if i["active"]]
+        self.assertEqual(active, ["Attendance flags"])  # not "My courses", whose address is a prefix
+        self.assertContains(page, "img/rlst-logo.png")
+
+    def test_signed_out_pages_have_no_sidebar(self):
+        page = self.client.get(reverse("login"))
+        self.assertNotContains(page, 'class="sidebar"')
+        self.assertContains(page, "img/rlst-logo.png")

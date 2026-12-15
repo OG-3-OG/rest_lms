@@ -1,9 +1,9 @@
 <p class="crumbs"><a href="{% url 'teaching:my_courses' %}">My courses</a> › <a href="{% url 'teaching:course' section.pk %}">{{ section.course.code }}-{{ section.section_code }} {{ section.course.title }}</a> <span class="muted">({{ section.term }})</span></p>
 {% if not registration %}
 <nav class="tabs">
-  <a href="{% url 'teaching:course' section.pk %}">Course page</a>
-  <a href="{% url 'teaching:gradebook' section.pk %}">Gradebook</a>
-  <a href="{% url 'teaching:attendance' section.pk %}">Attendance</a>
-  <a href="{% url 'teaching:final_grades' section.pk %}">Final grades</a>
+  <a href="{% url 'teaching:course' section.pk %}"{% if request.resolver_match.url_name == 'course' %} class="current"{% endif %}>Course page</a>
+  <a href="{% url 'teaching:gradebook' section.pk %}"{% if request.resolver_match.url_name == 'gradebook' %} class="current"{% endif %}>Gradebook</a>
+  <a href="{% url 'teaching:attendance' section.pk %}"{% if request.resolver_match.url_name == 'attendance' %} class="current"{% endif %}>Attendance</a>
+  <a href="{% url 'teaching:final_grades' section.pk %}"{% if request.resolver_match.url_name == 'final_grades' %} class="current"{% endif %}>Final grades</a>
 </nav>
 {% endif %}

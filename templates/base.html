@@ -3,34 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#393766">
   <title>{% block title %}RLST LMS{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="any">
+  <link rel="icon" type="image/png" href="{% static 'img/favicon-32.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
-<body>
+<body class="{% if user.is_authenticated %}signed-in{% else %}signed-out{% endif %}">
   <header class="site-header">
-    <a class="brand" href="{% url 'home' %}">Redeeming Love School of Theology</a>
+    <a class="brand" href="{% url 'home' %}">
+      <img src="{% static 'img/rlst-logo.png' %}" alt="" width="44" height="44">
+      <span class="brand-text"><span class="brand-name">Redeeming Love</span><span class="brand-sub">School of Theology</span></span>
+    </a>
     {% if user.is_authenticated %}
-      <nav>
-        <a href="{% url 'teaching:my_courses' %}">My courses</a>
-        {% if user.student %}<a href="{% url 'registration:home' %}">Register</a><a href="{% url 'billing:account' %}">My account</a><a href="{% url 'records:mine' %}">My record</a>{% if user.student.has_final_project %}<a href="{% url 'theses:mine' %}">Thesis</a>{% endif %}{% endif %}
-        {% if perms.registration.approve_registration or perms.registration.approve_any_registration %}<a href="{% url 'registration:advising' %}">Approvals</a>{% endif %}
-        {% if perms.registration.decide_drop %}<a href="{% url 'registration:drops' %}">Drop requests</a>{% endif %}
-        {% if perms.teaching.view_attendance_flags %}<a href="{% url 'teaching:flags' %}">Attendance flags</a>{% endif %}
-        {% if perms.teaching.change_final_grade %}<a href="{% url 'teaching:incompletes' %}">Incompletes</a>{% endif %}
-        {% if perms.records.view_any_record or perms.records.view_advisee_record %}<a href="{% url 'records:students' %}">Student records</a>{% endif %}
-        {% if perms.records.issue_transcript %}<a href="{% url 'records:requests' %}">Transcript requests</a>{% endif %}
-        {% if perms.records.review_standing %}<a href="{% url 'records:standing' %}">Academic standing</a>{% endif %}
-        {% if perms.theses.approve_final_project or perms.theses.view_any_final_project %}<a href="{% url 'theses:review' %}">Theses</a>{% endif %}
-        {% if user.is_superuser %}<a href="{% url 'dataimport:home' %}">Import data</a>{% endif %}
-        {% if perms.records.confer_degree %}<a href="{% url 'records:graduation' %}">Graduation</a>{% endif %}
-        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Staff screens</a>{% endif %}
+      <div class="user-menu">
+        <span class="avatar" aria-hidden="true">{{ user.first_name|default:user.username|first|upper }}</span>
+        <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="link">Sign out</button></form>
-      </nav>
+      </div>
+      <label for="nav-toggle" class="nav-toggle-button" aria-label="Menu">☰</label>
     {% endif %}
   </header>
-  <main>
-    {% if messages %}{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}{% endif %}
-    {% block content %}{% endblock %}
-  </main>
+  {% if user.is_authenticated %}<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>{% endif %}
+  <div class="layout">
+    {% if user.is_authenticated %}
+    <nav class="sidebar" aria-label="Main">
+      {% for group in nav_groups %}
+        <div class="nav-group">
+          <p class="nav-heading">{{ group.heading }}</p>
+          {% for item in group.items %}<a href="{{ item.url }}"{% if item.active %} class="active" aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+        </div>
+      {% endfor %}
+    </nav>
+    {% endif %}
+    <main>
+      {% if messages %}{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <footer class="site-footer">Redeeming Love School of Theology · Learning Management System</footer>
 </body>
 </html>
