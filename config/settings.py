@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "records",
     "theses",
     "dataimport",
+    "masters",
 ]
 
 MIDDLEWARE = [

@@ -121,10 +121,27 @@ class CoursePage(models.Model):
     syllabus_file_name = models.CharField(max_length=255, blank=True, editable=False)
     office_hours = models.CharField(max_length=200, blank=True)
     contact = models.CharField(max_length=200, blank=True, help_text="How students should reach you (email, phone).")
+
+    # Filled in from the master course (masters app). Any of them can be locked by the master.
+    description = models.TextField(blank=True, verbose_name="course description")
+    objectives = models.TextField(blank=True, verbose_name="course objectives")
+    required_texts = models.TextField(blank=True, verbose_name="required texts")
+    policies = models.TextField(blank=True, verbose_name="course policies")
+    locked_fields = models.JSONField(
+        default=list, blank=True,
+        help_text="Parts the instructor may not change, copied from the master course "
+                  "(any of: description, objectives, required_texts, policies, syllabus, grading).",
+    )
+    master = models.ForeignKey("masters.MasterCourse", on_delete=models.SET_NULL, null=True, blank=True,
+                               related_name="section_pages", editable=False)
+    copied_from_master_at = models.DateTimeField(null=True, blank=True, editable=False)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return f"Course page for {self.section}"
+
+    def is_locked(self, part):
+        return part in (self.locked_fields or [])
 
 
 class Announcement(models.Model):
@@ -155,6 +172,10 @@ class Material(models.Model):
     file_name = models.CharField(max_length=255, blank=True, editable=False)
     link = models.URLField(blank=True, help_text="A web address (e.g. a Zoom recording or an article).")
     is_visible = models.BooleanField(default=True, help_text="Untick to hide it from students for now.")
+    is_locked = models.BooleanField(
+        default=False, editable=False,
+        help_text="Required by the master course: the instructor can hide or show it but not change or remove it.",
+    )
     posted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
     posted_at = models.DateTimeField(default=timezone.now)
 
@@ -210,6 +231,11 @@ class Assignment(models.Model):
         default=False, help_text="A student with a financial hold cannot open or submit a final exam.",
     )
     is_published = models.BooleanField(default=True, help_text="Untick to hide it from students while you prepare it.")
+    is_locked = models.BooleanField(
+        default=False, editable=False,
+        help_text="Required by the master course: the instructor can set the due date and when students see it, "
+                  "but not change the work, points or category, or remove it.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

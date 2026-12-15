@@ -120,6 +120,10 @@ table.grid th, table.grid td { white-space: nowrap; }
 
 /* ---------- Badges, messages, text ---------- */
 .tag { display: inline-block; background: var(--blue-soft); color: var(--blue-dark); border-radius: 999px; padding: 0.05rem 0.65rem; margin-right: 0.25rem; font-size: 0.8rem; font-weight: 600; }
+.tag-lock { background: #ecebf5; color: var(--indigo); }
+.tag-lock::before { content: "\1F512\FE0E"; margin-right: 0.3rem; font-size: 0.72rem; }
+.tag-draft { background: var(--warn-bg); color: var(--warn); }
+details summary { cursor: pointer; color: var(--blue-dark); font-weight: 600; margin: 0.5rem 0; }
 .error { color: var(--danger); }
 .muted { color: var(--muted); }
 .message { background: var(--ok-bg); color: var(--ok); padding: 0.75rem 1rem; border-radius: 8px; border-left: 4px solid #2f9e5b; margin: 0 0 1.25rem; }

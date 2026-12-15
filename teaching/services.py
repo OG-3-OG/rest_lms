@@ -43,6 +43,18 @@ def can_teach(user, section):
     return section.instructor_id == user.id or user.has_perm("teaching.manage_any_section")
 
 
+def can_override_locks(user):
+    """The Dean and Administrator may change parts of a section that its master course locked."""
+    return user.is_authenticated and user.has_perm("masters.override_master_locks")
+
+
+def locked_parts(user, page):
+    """The course page parts this user may not change in this section (none for the Dean/Administrator)."""
+    if page is None or can_override_locks(user):
+        return []
+    return list(page.locked_fields or [])
+
+
 def student_registration(user, section):
     """The user's registration in this section, if they are a registered student in it."""
     student = getattr(user, "student", None)

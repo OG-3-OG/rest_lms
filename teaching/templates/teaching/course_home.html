@@ -16,7 +16,13 @@
   {% if page.office_hours %}<p><strong>Office hours:</strong> {{ page.office_hours }}</p>{% endif %}
   {% if page.contact %}<p><strong>Contact:</strong> {{ page.contact|urlize }}</p>{% endif %}
   {% if page.welcome %}<div class="prose">{{ page.welcome|urlize|linebreaks }}</div>{% endif %}
-  {% if is_teacher %}<p><a href="{% url 'teaching:edit_page' section.pk %}">Edit course page, syllabus and Zoom link</a> · {{ roster_count }} student(s) registered{% if open_flags %} · <a href="{% url 'teaching:attendance' section.pk %}" class="error">{{ open_flags }} attendance flag(s)</a>{% endif %}</p>{% endif %}
+  {% if is_teacher %}<p><a href="{% url 'teaching:edit_page' section.pk %}">Edit course page, syllabus and Zoom link</a> · {{ roster_count }} student(s) registered{% if open_flags %} · <a href="{% url 'teaching:attendance' section.pk %}" class="error">{{ open_flags }} attendance flag(s)</a>{% endif %}</p>
+    <p class="master-line">{% if master %}<a href="{% url 'masters:detail' section.course_id %}">Master course</a>
+      {% if page.copied_from_master_at %}<small class="muted">· this section's copy was made {{ page.copied_from_master_at|date:"M j, Y" }}. Your changes here never change the master.</small>
+      {% elif can_take_master %}<form method="post" action="{% url 'masters:copy_into_section' section.pk %}" class="inline">{% csrf_token %}<button type="submit" class="secondary small">Copy the master course into this section</button></form>
+      {% else %}<small class="muted">· the master isn't ready yet.</small>{% endif %}
+    {% else %}<span class="muted">No master course for {{ section.course.code }} yet.</span>{% if perms.masters.change_mastercourse %} <a href="{% url 'masters:detail' section.course_id %}">Build one</a>{% endif %}{% endif %}</p>
+  {% endif %}
 </section>
 
 {% if registration %}
@@ -35,9 +41,16 @@
 
 <section class="card" id="syllabus">
   <h2>Syllabus</h2>
+  {% if page.description %}<h3>Course description{% if is_teacher and 'description' in page.locked_fields %} <span class="tag tag-lock">Set by the school</span>{% endif %}</h3><div class="prose">{{ page.description|urlize|linebreaks }}</div>{% endif %}
+  {% if page.objectives %}<h3>Course objectives{% if is_teacher and 'objectives' in page.locked_fields %} <span class="tag tag-lock">Set by the school</span>{% endif %}</h3>
+    <ul>{% for line in page.objectives.splitlines %}{% if line.strip %}<li>{{ line }}</li>{% endif %}{% endfor %}</ul>{% endif %}
+  {% if page.required_texts %}<h3>Required texts{% if is_teacher and 'required_texts' in page.locked_fields %} <span class="tag tag-lock">Set by the school</span>{% endif %}</h3>
+    <ul>{% for line in page.required_texts.splitlines %}{% if line.strip %}<li>{{ line }}</li>{% endif %}{% endfor %}</ul>{% endif %}
+  {% if page.policies %}<h3>Course policies{% if is_teacher and 'policies' in page.locked_fields %} <span class="tag tag-lock">Set by the school</span>{% endif %}</h3><div class="prose">{{ page.policies|urlize|linebreaks }}</div>{% endif %}
+  {% if page.description or page.objectives or page.required_texts or page.policies %}{% if page.syllabus or page.syllabus_file %}<h3>Full syllabus{% if is_teacher and 'syllabus' in page.locked_fields %} <span class="tag tag-lock">Set by the school</span>{% endif %}</h3>{% endif %}{% endif %}
   {% if page.syllabus_file %}<p><a href="{% url 'teaching:download' 'syllabus' page.pk %}">Download the syllabus ({{ page.syllabus_file_name|default:"file" }})</a></p>{% endif %}
-  {% if page.syllabus %}<div class="prose">{{ page.syllabus|urlize|linebreaks }}</div>{% endif %}
-  {% if not page.syllabus and not page.syllabus_file %}<p class="muted">No syllabus posted yet.</p>{% endif %}
+  {% if page.syllabus %}{% if page.description or page.objectives or page.required_texts or page.policies %}<details><summary>Show the full syllabus</summary><div class="prose">{{ page.syllabus|urlize|linebreaks }}</div></details>{% else %}<div class="prose">{{ page.syllabus|urlize|linebreaks }}</div>{% endif %}{% endif %}
+  {% if not page.syllabus and not page.syllabus_file and not page.description and not page.objectives %}<p class="muted">No syllabus posted yet.</p>{% endif %}
 </section>
 
 <section class="card" id="announcements">
@@ -62,13 +75,13 @@
     {% for m in materials %}
       <tr>
         <td>{{ m.week|default:"All" }}</td>
-        <td><strong>{{ m.title }}</strong>{% if not m.is_visible %} <span class="tag">Hidden</span>{% endif %}
+        <td><strong>{{ m.title }}</strong>{% if is_teacher and m.is_locked %} <span class="tag tag-lock">Required</span>{% endif %}{% if not m.is_visible %} <span class="tag">Hidden</span>{% endif %}
           {% if m.description %}<br><small>{{ m.description|urlize|linebreaksbr }}</small>{% endif %}
           {% if m.file %}<br><a href="{% url 'teaching:download' 'material' m.pk %}">Download {{ m.file_name }}</a>{% endif %}
           {% if m.link %}<br><a href="{{ m.link }}" target="_blank" rel="noopener">Open link</a>{% endif %}
         </td>
         <td>{% if is_teacher %}<a href="{% url 'teaching:material_edit' section.pk m.pk %}">Edit</a>
-          <form method="post" action="{% url 'teaching:material_delete' section.pk m.pk %}">{% csrf_token %}<button class="secondary small" type="submit">Remove</button></form>{% endif %}</td>
+          {% if not m.is_locked or perms.masters.override_master_locks %}<form method="post" action="{% url 'teaching:material_delete' section.pk m.pk %}">{% csrf_token %}<button class="secondary small" type="submit">Remove</button></form>{% endif %}{% endif %}</td>
       </tr>
     {% empty %}<tr><td colspan="3" class="muted">No materials yet.</td></tr>{% endfor %}
     </tbody>
@@ -83,7 +96,7 @@
     <tbody>
     {% for a, sub in assignment_rows %}
       <tr>
-        <td><a href="{% url 'teaching:assignment' section.pk a.pk %}">{{ a.title }}</a>{% if a.is_final_exam %} <span class="tag">Final exam</span>{% endif %}{% if not a.is_published %} <span class="tag">Hidden</span>{% endif %}{% if a.category %}<br><small class="muted">{{ a.category.name }}</small>{% endif %}</td>
+        <td><a href="{% url 'teaching:assignment' section.pk a.pk %}">{{ a.title }}</a>{% if is_teacher and a.is_locked %} <span class="tag tag-lock">Required</span>{% endif %}{% if a.is_final_exam %} <span class="tag">Final exam</span>{% endif %}{% if not a.is_published %} <span class="tag">Hidden</span>{% endif %}{% if a.category %}<br><small class="muted">{{ a.category.name }}</small>{% endif %}</td>
         <td>{{ a.due_at|date:"M j, g:i A"|default:"-" }}</td>
         <td>{{ a.points|floatformat:"-2" }}</td>
         <td>{% if registration %}

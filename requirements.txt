@@ -7,3 +7,6 @@ stripe>=15,<18            # card payments (Stripe Checkout)
 reportlab>=4.4,<6         # transcript PDFs
 openpyxl>=3.1,<4          # reads Excel (.xlsx) files in the data import
 gunicorn>=23              # runs the site on the live server (Linux only; not needed on a Mac)
+python-docx>=1.1,<2       # reads Word (.docx) syllabi for master courses
+pypdf>=5,<8               # reads PDF syllabi for master courses
+python-pptx>=1.0,<2       # reads PowerPoint (.pptx) slides for master courses

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Master courses · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Master courses</h1>
+  <p>A master course is the school's official version of a catalog course: its syllabus, objectives, texts, materials,
+     grade weights and assignments. Students never see it. When a section is set up for a term that hasn't started,
+     it gets a copy of the ready master. The instructor edits that copy; parts you lock stay as you set them.
+     Changing a master later reaches sections set up afterwards, not ones already running.</p>
+  {% if can_edit %}
+  <p class="summary-line">
+    <span class="tag">{{ counts.ready }} ready</span><span class="tag">{{ counts.draft }} in progress</span>
+    <span class="muted">of {{ counts.total }} active catalog courses</span>
+  </p>
+  <p><a class="button" href="{% url 'masters:import' %}">Import a syllabus</a>
+     {% if perms.registration.add_section %}<a href="{% url 'masters:copy_term' %}" class="cancel">Copy a term's sections forward</a>{% endif %}</p>
+  {% endif %}
+  <form method="get" class="inline">
+    <label for="q">Find</label><input type="text" name="q" id="q" value="{{ q }}" placeholder="Code or title">
+    {% if can_edit %}
+    <select name="status" aria-label="Status">
+      <option value="">All</option>
+      <option value="none" {% if status == 'none' %}selected{% endif %}>No master yet</option>
+      <option value="draft" {% if status == 'draft' %}selected{% endif %}>In progress</option>
+      <option value="ready" {% if status == 'ready' %}selected{% endif %}>Ready</option>
+    </select>
+    {% endif %}
+    <button type="submit" class="secondary small">Show</button>
+  </form>
+  <table>
+    <thead><tr><th>Course</th><th>Master</th><th class="num">Materials</th><th class="num">Assignments</th><th></th></tr></thead>
+    <tbody>
+    {% for c in courses %}
+      <tr>
+        <td><a href="{% url 'masters:detail' c.pk %}">{{ c.code }} {{ c.title }}</a></td>
+        <td>{% if c.master %}{% if c.master.is_ready %}<span class="tag">Ready</span>{% else %}<span class="tag tag-draft">In progress</span>{% endif %}{% else %}<span class="muted">Not started</span>{% endif %}</td>
+        <td class="num">{% if c.master %}{{ c.n_materials }}{% endif %}</td>
+        <td class="num">{% if c.master %}{{ c.n_assignments }}{% endif %}</td>
+        <td><a href="{% url 'masters:detail' c.pk %}">{% if c.master or not can_edit %}Open{% else %}Build{% endif %}</a></td>
+      </tr>
+    {% empty %}<tr><td colspan="5" class="muted">No courses match.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

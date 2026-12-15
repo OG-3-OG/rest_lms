@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Grade weights: {{ course.code }} master · RLST{% endblock %}
+{% block content %}
+{% include "masters/_crumbs.html" %}
+<section class="card">
+  <h1>Grade categories and weights <small class="muted">{{ course.code }} master</small></h1>
+  <p>Each section gets these categories. {% if master.lock_grading %}They are <strong>locked</strong>: instructors can't change them.{% else %}Instructors may change them in their copy.{% endif %}</p>
+  <table class="summary">
+    <tbody>
+    {% for c in categories %}
+      <tr><td>{{ c.name }}</td><td class="num">{{ c.weight|floatformat:"-2" }}%</td>
+        <td><form method="post">{% csrf_token %}<input type="hidden" name="delete" value="{{ c.pk }}"><button class="secondary small" type="submit">Remove</button></form></td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">No categories: graded by total points.</td></tr>{% endfor %}
+    </tbody>
+    {% if categories %}<tfoot><tr><th>Total</th><th class="num {% if total != 100 %}error{% endif %}">{{ total|floatformat:"-2" }}%</th><th></th></tr></tfoot>{% endif %}
+  </table>
+  {% if categories and total != 100 %}<p class="error">The weights add up to {{ total|floatformat:"-2" }}%, not 100%.</p>{% endif %}
+  <h2>Add a category</h2>
+  <form method="post" class="stacked">{% csrf_token %}{{ form.as_div }}<button type="submit">Add</button>
+    <a href="{% url 'masters:detail' course.pk %}" class="cancel">Back to the master</a></form>
+</section>
+{% endblock %}

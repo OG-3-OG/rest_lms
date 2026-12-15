@@ -12,11 +12,36 @@ class DateTimeInput(forms.DateTimeInput):
         super().__init__(format="%Y-%m-%dT%H:%M", **kwargs)
 
 
+# Which course page fields each lockable part covers (see masters.models.LOCKABLE_PARTS).
+LOCKED_PAGE_FIELDS = {
+    "description": ["description"],
+    "objectives": ["objectives"],
+    "required_texts": ["required_texts"],
+    "policies": ["policies"],
+    "syllabus": ["syllabus", "syllabus_file"],
+}
+
+
 class CoursePageForm(forms.ModelForm):
     class Meta:
         model = CoursePage
-        fields = ["welcome", "syllabus", "syllabus_file", "office_hours", "contact"]
-        widgets = {"welcome": forms.Textarea(attrs={"rows": 4}), "syllabus": forms.Textarea(attrs={"rows": 16})}
+        fields = ["welcome", "office_hours", "contact", "description", "objectives", "required_texts", "policies",
+                  "syllabus", "syllabus_file"]
+        widgets = {
+            "welcome": forms.Textarea(attrs={"rows": 4}), "syllabus": forms.Textarea(attrs={"rows": 16}),
+            "description": forms.Textarea(attrs={"rows": 4}), "objectives": forms.Textarea(attrs={"rows": 5}),
+            "required_texts": forms.Textarea(attrs={"rows": 3}), "policies": forms.Textarea(attrs={"rows": 5}),
+        }
+        help_texts = {"objectives": "One per line.", "required_texts": "One book per line."}
+
+    def __init__(self, *args, locked=(), **kwargs):
+        """locked: the parts the master course locked, for an instructor who may not change them."""
+        super().__init__(*args, **kwargs)
+        for part in locked:
+            for name in LOCKED_PAGE_FIELDS.get(part, []):
+                field = self.fields[name]
+                field.disabled = True
+                field.help_text = "Set by the school (master course). Ask the Dean or Administrator to change it."
 
 
 class ZoomForm(forms.ModelForm):
@@ -32,11 +57,21 @@ class AnnouncementForm(forms.ModelForm):
         widgets = {"body": forms.Textarea(attrs={"rows": 6})}
 
 
+LOCKED_NOTE = "Required by the school (master course)."
+
+
 class MaterialForm(forms.ModelForm):
     class Meta:
         model = Material
         fields = ["title", "week", "description", "file", "link", "is_visible"]
         widgets = {"description": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, locked=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if locked:
+            for name in ("title", "week", "description", "file", "link"):
+                self.fields[name].disabled = True
+            self.fields["title"].help_text = LOCKED_NOTE + " You can hide or show it."
 
 
 class GradeCategoryForm(forms.ModelForm):
@@ -54,13 +89,21 @@ class AssignmentForm(forms.ModelForm):
         ]
         widgets = {"due_at": DateTimeInput(), "instructions": forms.Textarea(attrs={"rows": 8})}
 
-    def __init__(self, *args, section, **kwargs):
+    LOCKED_FIELDS = ("title", "category", "points", "instructions", "file", "accepts_submissions", "is_final_exam")
+
+    def __init__(self, *args, section, locked=False, **kwargs):
+        """locked: a required master-course assignment, for an instructor who may not change it."""
         super().__init__(*args, **kwargs)
         self.instance.section = section
         self.fields["category"].queryset = section.grade_categories.all()
         self.fields["due_at"].input_formats = ["%Y-%m-%dT%H:%M"]
         if not section.grade_categories.exists():
             del self.fields["category"]
+        if locked:
+            for name in self.LOCKED_FIELDS:
+                if name in self.fields:
+                    self.fields[name].disabled = True
+            self.fields["title"].help_text = LOCKED_NOTE + " You can set the due date and when students see it."
 
 
 class ClassSessionForm(forms.ModelForm):

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · RLST{% endblock %}
+{% block content %}
+{% include "masters/_crumbs.html" %}
+<section class="card">
+  <h1>{{ title }} <small class="muted">{{ course.code }} master</small></h1>
+  <form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %} class="stacked">{% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit">Save</button>
+    <a href="{% url 'masters:detail' course.pk %}" class="cancel">Cancel</a>
+  </form>
+</section>
+{% endblock %}

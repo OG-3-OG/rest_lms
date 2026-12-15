@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Import a syllabus · RLST{% endblock %}
+{% block content %}
+{% include "masters/_crumbs.html" %}
+<section class="card">
+  <h1>Import a syllabus</h1>
+  <p>Upload one course's syllabus. The LMS reads it and sorts it into the master course: description, objectives,
+     required texts, policies and grade weights. You'll see what it found, and can fix it, before anything is saved.
+     The whole syllabus and the original file are kept with the master too.</p>
+  <form method="post" enctype="multipart/form-data" class="stacked">{% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit">Read the syllabus</button>
+    <a href="{% url 'masters:list' %}" class="cancel">Cancel</a>
+  </form>
+  <p class="muted"><small>Many files at once? The command <code>python manage.py import_syllabi FOLDER</code> reads a whole folder (see docs/MASTER_COURSES.md).</small></p>
+</section>
+{% endblock %}
