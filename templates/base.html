@@ -12,7 +12,7 @@
     {% if user.is_authenticated %}
       <nav>
         <a href="{% url 'teaching:my_courses' %}">My courses</a>
-        {% if user.student %}<a href="{% url 'registration:home' %}">Register</a><a href="{% url 'billing:account' %}">My account</a><a href="{% url 'records:mine' %}">My record</a>{% endif %}
+        {% if user.student %}<a href="{% url 'registration:home' %}">Register</a><a href="{% url 'billing:account' %}">My account</a><a href="{% url 'records:mine' %}">My record</a>{% if user.student.has_final_project %}<a href="{% url 'theses:mine' %}">Thesis</a>{% endif %}{% endif %}
         {% if perms.registration.approve_registration or perms.registration.approve_any_registration %}<a href="{% url 'registration:advising' %}">Approvals</a>{% endif %}
         {% if perms.registration.decide_drop %}<a href="{% url 'registration:drops' %}">Drop requests</a>{% endif %}
         {% if perms.teaching.view_attendance_flags %}<a href="{% url 'teaching:flags' %}">Attendance flags</a>{% endif %}
@@ -20,6 +20,8 @@
         {% if perms.records.view_any_record or perms.records.view_advisee_record %}<a href="{% url 'records:students' %}">Student records</a>{% endif %}
         {% if perms.records.issue_transcript %}<a href="{% url 'records:requests' %}">Transcript requests</a>{% endif %}
         {% if perms.records.review_standing %}<a href="{% url 'records:standing' %}">Academic standing</a>{% endif %}
+        {% if perms.theses.approve_final_project or perms.theses.view_any_final_project %}<a href="{% url 'theses:review' %}">Theses</a>{% endif %}
+        {% if user.is_superuser %}<a href="{% url 'dataimport:home' %}">Import data</a>{% endif %}
         {% if perms.records.confer_degree %}<a href="{% url 'records:graduation' %}">Graduation</a>{% endif %}
         {% if user.is_staff %}<a href="{% url 'admin:index' %}">Staff screens</a>{% endif %}
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="link">Sign out</button></form>

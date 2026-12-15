@@ -643,10 +643,15 @@ def graduation_checks(enrollment, audit=None, settings=None):
         name = program.get_final_project_display().lower()
         approved = enrollment.final_project_approved_on
         checks.append(Check(f"Final {name} approved", approved is not None,
-                            f"Approved {approved:%b %-d, %Y}" if approved else f"Not approved yet (due Feb 1)"))
+                            f"Approved {approved:%b %-d, %Y}" if approved else f"Not approved yet (due {_final_project_due(enrollment)})"))
     hold = billing.has_financial_hold(student)
     checks.append(Check("No financial hold (diplomas are held)", not hold, "Account has a financial hold" if hold else "Clear"))
     return checks
+
+
+def _final_project_due(enrollment):
+    thesis = getattr(enrollment, "thesis", None)  # None until thesis tracking starts for this enrollment
+    return f"{thesis.due_date:%b %-d, %Y}" if thesis else "Feb 1"
 
 
 def is_eligible(checks):

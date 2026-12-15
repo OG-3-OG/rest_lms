@@ -57,6 +57,8 @@ TEACHING_RECORDS = [
 TEACHING_SETTINGS = [("teaching", "teachingsettings")]
 RECORDS = [("records", "termstanding"), ("records", "transcriptrequest")]
 RECORDS_SETTINGS = [("records", "recordssettings")]
+THESES = [("theses", "finalproject"), ("theses", "submission")]
+THESIS_SETUP = [("theses", "stage"), ("theses", "thesissettings")]
 ALL_ACTIONS = ["add", "change", "delete", "view"]
 
 APPROVE_ADVISEES = "registration.approve_registration"
@@ -71,6 +73,8 @@ VIEW_ADVISEE_RECORD = "records.view_advisee_record"    # advisees' records only
 ISSUE_TRANSCRIPT = "records.issue_transcript"
 REVIEW_STANDING = "records.review_standing"
 CONFER_DEGREE = "records.confer_degree"
+APPROVE_FINAL_PROJECT = "theses.approve_final_project"   # approve or return thesis/dissertation work
+VIEW_ANY_FINAL_PROJECT = "theses.view_any_final_project"
 
 # "app_label.codename" permission strings for each role.
 ROLE_PERMISSIONS = {
@@ -86,6 +90,11 @@ ROLE_PERMISSIONS = {
         # Records: the registrar's office. Issues transcripts, confers degrees, keeps transfer credit.
         + _perms(RECORDS + RECORDS_SETTINGS, ["view"])
         + [VIEW_ANY_RECORD, ISSUE_TRANSCRIPT, CONFER_DEGREE]
+        # Theses and dissertations (catalog: the Administrator approves the title, draft and final copy).
+        + _perms([("theses", "finalproject")], ["change", "view"])
+        + _perms([("theses", "submission")], ["view"])
+        + _perms(THESIS_SETUP, ["add", "change", "view"])
+        + [APPROVE_FINAL_PROJECT, VIEW_ANY_FINAL_PROJECT]
     ),
     # Enters each term's first class date, manages prerequisites, sets up sections,
     # grants overrides, approves drops and withdrawals, and sets the registration rules.
@@ -106,6 +115,9 @@ ROLE_PERMISSIONS = {
         + _perms(RECORDS, ["view"])
         + _perms(RECORDS_SETTINGS, ["change", "view"])
         + [VIEW_ANY_RECORD, REVIEW_STANDING, CONFER_DEGREE]
+        # Follows every thesis and dissertation (the Administrator approves them).
+        + _perms(THESES + THESIS_SETUP, ["view"])
+        + [VIEW_ANY_FINAL_PROJECT]
     ),
     # Looks up students and approves their advisees' registrations.
     ADVISOR: (

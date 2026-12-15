@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Thesis and dissertation · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Thesis and dissertation</h1>
+  <table>
+    <thead><tr><th>Program</th><th>Title</th><th>Due</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for p in projects %}
+      <tr><td><a href="{% url 'theses:project' p.pk %}">{{ p.enrollment.program.name }}</a></td><td>{{ p.title|default:"(no title yet)" }}</td><td>{{ p.due_date|date:"M j, Y" }}</td><td>{{ p.get_status_display }}</td></tr>
+    {% empty %}
+      <tr><td colspan="4">Your programs don't have a thesis or dissertation.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

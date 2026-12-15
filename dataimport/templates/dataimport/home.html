@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Import data · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Import records from the old system</h1>
+  <p>Fill in one template per kind of record, then upload each one here <strong>in this order</strong>. Leave
+     <em>Save the records</em> unticked the first time: the file is checked row by row and nothing is saved. When it
+     comes back clean, upload it again with the box ticked. A file with any error saves nothing. Running a file
+     twice is safe: rows already imported are updated or skipped, not duplicated.</p>
+  <p class="muted">For many files at once, the <code>python manage.py import_data</code> command checks a whole folder
+     together (see docs/DATA_IMPORT.md).</p>
+  <table>
+    <thead><tr><th>#</th><th>Template</th><th>What it holds</th><th>Columns (* = required)</th></tr></thead>
+    <tbody>
+    {% for t in templates %}
+      <tr><td>{{ forloop.counter }}</td><td><a href="{% url 'dataimport:template' t.kind %}">{{ t.filename }}</a></td>
+        <td><strong>{{ t.title }}</strong><br><span class="muted">{{ t.about }}</span></td>
+        <td>{% for c in t.columns %}{{ c.name }}{% if c.required %}*{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>Upload a file</h2>
+  <form method="post" enctype="multipart/form-data" class="stacked">{% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Check{% if form.commit.value %} and save{% endif %}</button>
+  </form>
+</section>
+{% for r in reports %}
+<section class="card">
+  <h2>{% if r.saved %}Saved{% elif r.ok %}Clean: ready to save{% else %}Problems found: nothing saved{% endif %}</h2>
+  <p>{{ r.summary }}</p>
+  {% if r.errors %}<h3>Errors</h3><table><thead><tr><th class="num">Row</th><th>Problem</th></tr></thead><tbody>
+    {% for p in r.errors %}<tr><td class="num">{{ p.row }}</td><td class="error">{{ p.message }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+  {% if r.warnings %}<h3>Warnings</h3><table><thead><tr><th class="num">Row</th><th>Note</th></tr></thead><tbody>
+    {% for p in r.warnings %}<tr><td class="num">{{ p.row }}</td><td>{{ p.message }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

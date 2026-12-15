@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ project.get_kind_display }} · RLST{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{{ project.get_kind_display }}</h1>
+  <p><strong>{{ project.enrollment.student }}</strong> · {{ project.enrollment.program.name }}</p>
+  <p>Title: <strong>{{ project.title|default:"(not approved yet)" }}</strong><br>
+     Final copy due: <strong>{{ project.due_date|date:"F j, Y" }}</strong> · Status: {{ project.get_status_display }}{% if project.approved_on %} on {{ project.approved_on|date:"M j, Y" }}{% endif %}</p>
+  {% if approver %}<p class="muted">To change the due date, title or status, open this record in the <a href="{% url 'admin:theses_finalproject_change' project.pk %}">staff screens</a>.</p>{% endif %}
+  <table>
+    <thead><tr><th>#</th><th>Stage</th><th>Due</th><th>Status</th><th>Comments</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr{% if r.is_current %} class="current"{% endif %}>
+        <td>{{ r.stage.order }}</td>
+        <td>{{ r.stage.name }}{% if r.is_current %} <span class="tag">current</span>{% endif %}</td>
+        <td>{{ r.due|date:"M j, Y" }}{% if r.overdue %} <span class="error">overdue</span>{% endif %}</td>
+        <td>{{ r.state_display }}</td>
+        <td>{% if r.latest.feedback %}{{ r.latest.feedback|linebreaksbr }}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if pending %}
+<section class="card">
+  <h2>Waiting for review: {{ pending.stage.name }}</h2>
+  <p>Handed in {{ pending.submitted_at|date:"M j, Y g:i A" }}{% if pending.submitted_by and pending.submitted_by != project.enrollment.student.user %} by {{ pending.submitted_by.get_full_name|default:pending.submitted_by.username }}{% endif %}.</p>
+  {% if pending.proposed_title %}<p>Proposed title: <strong>{{ pending.proposed_title }}</strong></p>{% endif %}
+  {% if pending.file %}<p><a href="{% url 'theses:download' pending.pk %}">Download {{ pending.file_name }}</a></p>{% endif %}
+  {% if pending.note %}<p class="prose">{{ pending.note|linebreaksbr }}</p>{% endif %}
+  {% if decision_form %}
+  <form method="post" action="{% url 'theses:decide' pending.pk %}" class="stacked">{% csrf_token %}
+    {{ decision_form.as_p }}
+    <button type="submit" name="action" value="approve">Approve</button>
+    <button type="submit" name="action" value="return" class="secondary">Return for changes</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if can_submit %}
+<section class="card">
+  <h2>Hand in: {{ current.stage.name }}</h2>
+  {% if current.stage.instructions %}<div class="prose">{{ current.stage.instructions|linebreaks }}</div>{% endif %}
+  {% if current.state == "returned" %}<p class="error">Your last copy was returned. Read the comments above and hand in a new one.</p>{% endif %}
+  <form method="post" action="{% url 'theses:submit' project.pk %}" enctype="multipart/form-data" class="stacked">{% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Hand in</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Everything handed in</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Stage</th><th>File</th><th>Result</th><th>By</th></tr></thead>
+    <tbody>
+    {% for s in history %}
+      <tr><td>{{ s.submitted_at|date:"M j, Y" }}</td><td>{{ s.stage.name }}{% if s.proposed_title %}<br><span class="muted">{{ s.proposed_title }}</span>{% endif %}</td>
+        <td>{% if s.file %}<a href="{% url 'theses:download' s.pk %}">{{ s.file_name }}</a>{% else %}-{% endif %}</td>
+        <td>{{ s.get_status_display }}</td><td>{{ s.decided_by.get_full_name|default:s.decided_by.username|default:"-" }}</td></tr>
+    {% empty %}
+      <tr><td colspan="5">Nothing yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
