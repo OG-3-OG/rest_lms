@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Copy sections forward · RLST{% endblock %}
+{% block content %}
+{% include "masters/_crumbs.html" %}
+<section class="card">
+  <h1>Copy a term's sections forward</h1>
+  <p>Sets up the new term's sections from an earlier term: the same courses, section letters, days, times, rooms, limits
+     and (if you like) instructors. Zoom links are not copied. Each new section gets a copy of its ready master course.
+     Sections that already exist in the new term are left alone. Afterward, adjust or cancel sections in the staff screens.</p>
+  <form method="post" class="stacked">{% csrf_token %}{{ form.as_div }}<button type="submit">Copy sections</button></form>
+</section>
+{% if result %}
+<section class="card">
+  <h2>Set up in {{ result.to_term }}</h2>
+  <table>
+    <thead><tr><th>Section</th><th>Instructor</th><th>Master course</th></tr></thead>
+    <tbody>
+    {% for s in result.created %}
+      <tr><td><a href="{% url 'teaching:course' s.pk %}">{{ s.course.code }}-{{ s.section_code }} {{ s.course.title }}</a></td>
+        <td>{{ s.instructor.get_full_name|default:"TBA" }}</td>
+        <td>{% if s in result.with_master %}Copied{% else %}<a href="{% url 'masters:detail' s.course_id %}">No ready master</a>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">Nothing new to set up.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if result.skipped %}<p class="muted">Already in {{ result.to_term }}, left alone: {% for s in result.skipped %}{{ s.course.code }}-{{ s.section_code }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

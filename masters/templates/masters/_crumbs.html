@@ -1,0 +1,1 @@
+<p class="crumbs"><a href="{% url 'masters:list' %}">Master courses</a>{% if course %} › <a href="{% url 'masters:detail' course.pk %}">{{ course.code }} {{ course.title }}</a>{% endif %}</p>

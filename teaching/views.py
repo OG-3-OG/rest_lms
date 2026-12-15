@@ -109,6 +109,12 @@ def course_home(request, pk):
         "today": timezone.localdate(),
         "grades_submitted": services.grades_are_submitted(section),
     }
+    if is_teacher:
+        from masters.models import MasterCourse
+        master = MasterCourse.objects.filter(course_id=section.course_id).first()
+        context["master"] = master
+        context["can_take_master"] = bool(master and master.is_ready and not (page and page.copied_from_master_at))
+        context["locked"] = services.locked_parts(request.user, page)
     if registration:
         subs = {s.assignment_id: s for s in registration.submissions.all()}
         context["assignment_rows"] = [(a, subs.get(a.id)) for a in assignments]
@@ -130,8 +136,9 @@ def edit_page(request, pk):
     """The instructor edits the welcome text, syllabus, office hours and Zoom link."""
     section = _section_for_teacher(request, pk)
     page, _ = CoursePage.objects.get_or_create(section=section)
+    locked = services.locked_parts(request.user, page)
     if request.method == "POST":
-        form = CoursePageForm(request.POST, request.FILES, instance=page)
+        form = CoursePageForm(request.POST, request.FILES, instance=page, locked=locked)
         zoom = ZoomForm(request.POST, instance=section)
         if form.is_valid() and zoom.is_valid():
             page = form.save(commit=False)
@@ -141,7 +148,7 @@ def edit_page(request, pk):
             messages.success(request, "Course page saved.")
             return redirect(_course_url(section))
     else:
-        form = CoursePageForm(instance=page)
+        form = CoursePageForm(instance=page, locked=locked)
         zoom = ZoomForm(instance=section)
     return render(request, "teaching/form.html", {
         "section": section, "forms": [form, zoom], "title": "Edit course page and syllabus", "multipart": True,
@@ -177,8 +184,9 @@ def announcement_delete(request, pk, item):
 def material_edit(request, pk, item=None):
     section = _section_for_teacher(request, pk)
     material = get_object_or_404(Material, pk=item, section=section) if item else Material(section=section)
+    locked = material.is_locked and not services.can_override_locks(request.user)
     if request.method == "POST":
-        form = MaterialForm(request.POST, request.FILES, instance=material)
+        form = MaterialForm(request.POST, request.FILES, instance=material, locked=locked)
         if form.is_valid():
             material = form.save(commit=False)
             _keep_file_name(material, form, "file", "file_name")
@@ -187,7 +195,7 @@ def material_edit(request, pk, item=None):
             messages.success(request, f"“{material.title}” saved.")
             return redirect(_course_url(section, "materials"))
     else:
-        form = MaterialForm(instance=material)
+        form = MaterialForm(instance=material, locked=locked)
     title = "Edit material" if item else "Add material"
     return render(request, "teaching/form.html", {"section": section, "forms": [form], "title": title, "multipart": True})
 
@@ -197,6 +205,9 @@ def material_edit(request, pk, item=None):
 def material_delete(request, pk, item):
     section = _section_for_teacher(request, pk)
     material = get_object_or_404(Material, pk=item, section=section)
+    if material.is_locked and not services.can_override_locks(request.user):
+        messages.error(request, "This material is required by the school's master course. You can hide it, but not remove it.")
+        return redirect(_course_url(section, "materials"))
     if material.file:
         material.file.delete(save=False)
     material.delete()
@@ -210,8 +221,9 @@ def material_delete(request, pk, item):
 def assignment_edit(request, pk, item=None):
     section = _section_for_teacher(request, pk)
     assignment = get_object_or_404(Assignment, pk=item, section=section) if item else Assignment(section=section)
+    locked = assignment.is_locked and not services.can_override_locks(request.user)
     if request.method == "POST":
-        form = AssignmentForm(request.POST, request.FILES, instance=assignment, section=section)
+        form = AssignmentForm(request.POST, request.FILES, instance=assignment, section=section, locked=locked)
         if form.is_valid():
             assignment = form.save(commit=False)
             _keep_file_name(assignment, form, "file", "file_name")
@@ -219,7 +231,7 @@ def assignment_edit(request, pk, item=None):
             messages.success(request, f"“{assignment.title}” saved.")
             return redirect("teaching:assignment", section.pk, assignment.pk)
     else:
-        form = AssignmentForm(instance=assignment, section=section)
+        form = AssignmentForm(instance=assignment, section=section, locked=locked)
     title = "Edit assignment" if item else "New assignment"
     return render(request, "teaching/form.html", {"section": section, "forms": [form], "title": title, "multipart": True})
 
@@ -229,6 +241,9 @@ def assignment_edit(request, pk, item=None):
 def assignment_delete(request, pk, item):
     section = _section_for_teacher(request, pk)
     assignment = get_object_or_404(Assignment, pk=item, section=section)
+    if assignment.is_locked and not services.can_override_locks(request.user):
+        messages.error(request, "This assignment is required by the school's master course. You can unpublish it, but not remove it.")
+        return redirect("teaching:assignment", section.pk, assignment.pk)
     if assignment.submissions.exclude(submitted_at__isnull=True, score__isnull=True).exists():
         messages.error(request, "Students have handed in or been graded on this assignment. Unpublish it instead.")
         return redirect("teaching:assignment", section.pk, assignment.pk)
@@ -315,6 +330,10 @@ def assignment_detail(request, pk, item):
 @login_required
 def categories(request, pk):
     section = _section_for_teacher(request, pk)
+    grading_locked = "grading" in services.locked_parts(request.user, CoursePage.objects.filter(section=section).first())
+    if request.method == "POST" and grading_locked:
+        messages.error(request, "The grade categories and weights are set by the school's master course.")
+        return redirect("teaching:categories", section.pk)
     if request.method == "POST":
         if request.POST.get("delete"):
             get_object_or_404(GradeCategory, pk=request.POST["delete"], section=section).delete()
@@ -335,6 +354,7 @@ def categories(request, pk):
     uncategorized = section.assignments.filter(category__isnull=True).count() if cats else 0
     return render(request, "teaching/categories.html", {
         "section": section, "categories": cats, "total": total, "form": form, "uncategorized": uncategorized,
+        "grading_locked": grading_locked,
     })
 
 

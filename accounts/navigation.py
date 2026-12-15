@@ -50,6 +50,10 @@ def navigation(request):
         office.append(("Theses", "theses:review"))
     if perms("records.confer_degree"):
         office.append(("Graduation", "records:graduation"))
+    if perms("masters.view_mastercourse"):
+        office.append(("Master courses", "masters:list"))
+    if perms("registration.add_section"):
+        office.append(("Copy sections forward", "masters:copy_term"))
 
     admin = []
     if user.is_superuser:

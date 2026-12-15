@@ -59,6 +59,7 @@ RECORDS = [("records", "termstanding"), ("records", "transcriptrequest")]
 RECORDS_SETTINGS = [("records", "recordssettings")]
 THESES = [("theses", "finalproject"), ("theses", "submission")]
 THESIS_SETUP = [("theses", "stage"), ("theses", "thesissettings")]
+MASTERS = [("masters", m) for m in ("mastercourse", "mastergradecategory", "mastermaterial", "masterassignment")]
 ALL_ACTIONS = ["add", "change", "delete", "view"]
 
 APPROVE_ADVISEES = "registration.approve_registration"
@@ -75,6 +76,7 @@ REVIEW_STANDING = "records.review_standing"
 CONFER_DEGREE = "records.confer_degree"
 APPROVE_FINAL_PROJECT = "theses.approve_final_project"   # approve or return thesis/dissertation work
 VIEW_ANY_FINAL_PROJECT = "theses.view_any_final_project"
+OVERRIDE_MASTER_LOCKS = "masters.override_master_locks"  # change parts of a section that its master course locked
 
 # "app_label.codename" permission strings for each role.
 ROLE_PERMISSIONS = {
@@ -95,6 +97,9 @@ ROLE_PERMISSIONS = {
         + _perms([("theses", "submission")], ["view"])
         + _perms(THESIS_SETUP, ["add", "change", "view"])
         + [APPROVE_FINAL_PROJECT, VIEW_ANY_FINAL_PROJECT]
+        # Master courses: builds the school's official version of each course and decides what is locked.
+        + _perms(MASTERS, ALL_ACTIONS)
+        + [OVERRIDE_MASTER_LOCKS]
     ),
     # Enters each term's first class date, manages prerequisites, sets up sections,
     # grants overrides, approves drops and withdrawals, and sets the registration rules.
@@ -118,6 +123,9 @@ ROLE_PERMISSIONS = {
         # Follows every thesis and dissertation (the Administrator approves them).
         + _perms(THESES + THESIS_SETUP, ["view"])
         + [VIEW_ANY_FINAL_PROJECT]
+        # Sees every master course and can change a locked part in a section when needed.
+        + _perms(MASTERS, ["view"])
+        + [OVERRIDE_MASTER_LOCKS]
     ),
     # Looks up students and approves their advisees' registrations.
     ADVISOR: (
@@ -127,6 +135,7 @@ ROLE_PERMISSIONS = {
     # Sees the course catalog, terms and section rosters. Runs their own sections on the
     # course pages (/courses/): syllabus, materials, assignments, gradebook, attendance, final grades.
     # That needs no permission here: the course pages check that they teach the section.
+    # They can also read the master course of any course they teach (checked the same way).
     INSTRUCTOR: _perms(ACADEMIC_MODELS + SECTION + REGISTRATION, ["view"]),
     # Runs student accounts: fees, payments, refunds, payment plans, prices, financial holds.
     BUSINESS_OFFICE: (

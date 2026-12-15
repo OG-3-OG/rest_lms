@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Master: {{ course.code }} · RLST{% endblock %}
+{% block content %}
+{% include "masters/_crumbs.html" %}
+<section class="card">
+  <h1>{{ course.code }} {{ course.title }} <small class="muted">master course</small></h1>
+  {% if not master %}
+    <p>There is no master course for {{ course.code }} yet{% if not can_edit %}.{% else %}. Start one here, or
+       <a href="{% url 'masters:import' %}">import a syllabus</a> to fill it in from your file.{% endif %}</p>
+    {% if can_edit %}<form method="post">{% csrf_token %}<button type="submit">Start the master course</button></form>{% endif %}
+  {% else %}
+    <p>{% if master.is_ready %}<span class="tag">Ready</span> New sections of this course get a copy.
+       {% else %}<span class="tag tag-draft">In progress</span> Not copied into sections until you mark it ready.{% endif %}
+       <small class="muted">Last changed {{ master.updated_at|date:"M j, Y g:i A" }}{% if master.updated_by %} by {{ master.updated_by.get_full_name|default:master.updated_by.username }}{% endif %}{% if master.imported_from %} · imported from {{ master.imported_from }}{% endif %}</small></p>
+    {% if not can_edit %}<p class="muted">This is the school's master for the course. Your section has its own copy that you can edit; parts marked <span class="tag tag-lock">Set by the school</span> stay as they are here.</p>{% endif %}
+    {% if can_edit %}<p><a class="button" href="{% url 'masters:edit' course.pk %}">Edit text, locks and status</a></p>{% endif %}
+    <h3>Locked for instructors</h3>
+    <p>{% for key, label in parts.items %}{% if key in locked %}<span class="tag tag-lock">{{ label }}</span>{% endif %}{% empty %}{% endfor %}
+       {% if not locked %}<span class="muted">Nothing on the course page is locked.</span>{% endif %}
+       <br><small class="muted">Materials and assignments marked “Required” are locked one by one.</small></p>
+  {% endif %}
+</section>
+
+{% if master %}
+{% if can_edit and waiting %}
+<section class="card">
+  <h2>Upcoming sections without a copy</h2>
+  <p>These sections were set up before this master was ready: {% for s in waiting %}{{ s.term }} section {{ s.section_code }}{% if s.instructor %} ({{ s.instructor.get_full_name }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+  {% if master.is_ready %}
+  <form method="post" action="{% url 'masters:copy_upcoming' course.pk %}">{% csrf_token %}<button type="submit">Copy the master into {{ waiting|length }} upcoming section{{ waiting|length|pluralize }}</button></form>
+  {% else %}<p class="muted">Mark the master ready to copy it into them.</p>{% endif %}
+</section>
+{% endif %}
+
+<section class="card" id="syllabus">
+  <h2>Course page text</h2>
+  <h3>Course description {% if master.lock_description %}<span class="tag tag-lock">Locked</span>{% endif %}</h3>
+  <div class="prose">{{ master.description_or_catalog|default:"—"|linebreaks }}</div>
+  {% if not master.description and course.description %}<p><small class="muted">From the catalog.</small></p>{% endif %}
+  <h3>Course objectives {% if master.lock_objectives %}<span class="tag tag-lock">Locked</span>{% endif %}</h3>
+  {% if master.objectives %}<ul>{% for line in master.objectives.splitlines %}{% if line.strip %}<li>{{ line }}</li>{% endif %}{% endfor %}</ul>{% else %}<p class="muted">None yet.</p>{% endif %}
+  <h3>Required texts {% if master.lock_required_texts %}<span class="tag tag-lock">Locked</span>{% endif %}</h3>
+  {% if master.required_texts %}<ul>{% for line in master.required_texts.splitlines %}{% if line.strip %}<li>{{ line }}</li>{% endif %}{% endfor %}</ul>{% else %}<p class="muted">None yet.</p>{% endif %}
+  <h3>Course policies {% if master.lock_policies %}<span class="tag tag-lock">Locked</span>{% endif %}</h3>
+  {% if master.policies %}<div class="prose">{{ master.policies|linebreaks }}</div>{% else %}<p class="muted">None yet.</p>{% endif %}
+  <h3>Syllabus {% if master.lock_syllabus %}<span class="tag tag-lock">Locked</span>{% endif %}</h3>
+  {% if master.syllabus_file %}<p><a href="{% url 'masters:download' 'syllabus' master.pk %}">Download {{ master.syllabus_file_name|default:"the syllabus" }}</a></p>{% endif %}
+  {% if master.syllabus %}<details><summary>Show the full syllabus text</summary><div class="prose">{{ master.syllabus|linebreaks }}</div></details>{% elif not master.syllabus_file %}<p class="muted">No syllabus yet.</p>{% endif %}
+</section>
+
+<section class="card" id="grading">
+  <h2>Grade categories and weights {% if master.lock_grading %}<span class="tag tag-lock">Locked</span>{% endif %}</h2>
+  {% if can_edit %}<p><a href="{% url 'masters:categories' course.pk %}">Change categories and weights</a></p>{% endif %}
+  <table class="summary">
+    <tbody>{% for c in categories %}<tr><th>{{ c.name }}</th><td class="num">{{ c.weight|floatformat:"-2" }}%</td></tr>{% empty %}<tr><td class="muted">No categories: graded by total points.</td></tr>{% endfor %}</tbody>
+    {% if categories %}<tfoot><tr><th>Total</th><td class="num {% if weights_total != 100 %}error{% endif %}">{{ weights_total|floatformat:"-2" }}%</td></tr></tfoot>{% endif %}
+  </table>
+</section>
+
+<section class="card" id="materials">
+  <h2>Materials</h2>
+  {% if can_edit %}<p><a href="{% url 'masters:material_new' course.pk %}">Add material</a></p>{% endif %}
+  <table>
+    <thead><tr><th>Week</th><th>Material</th><th></th></tr></thead>
+    <tbody>
+    {% for m in materials %}
+      <tr>
+        <td>{{ m.week|default:"All" }}</td>
+        <td><strong>{{ m.title }}</strong>{% if m.is_locked %} <span class="tag tag-lock">Required</span>{% endif %}
+          {% if m.description %}<br><small>{{ m.description|urlize|linebreaksbr }}</small>{% endif %}
+          {% if m.file %}<br><a href="{% url 'masters:download' 'material' m.pk %}">Download {{ m.file_name }}</a>{% endif %}
+          {% if m.link %}<br><a href="{{ m.link }}" target="_blank" rel="noopener">Open link</a>{% endif %}</td>
+        <td>{% if can_edit %}<a href="{% url 'masters:material_edit' course.pk m.pk %}">Edit</a>
+          <form method="post" action="{% url 'masters:material_delete' course.pk m.pk %}">{% csrf_token %}<button class="secondary small" type="submit">Remove</button></form>{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="3" class="muted">No materials yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="assignments">
+  <h2>Assignments</h2>
+  {% if can_edit %}<p><a href="{% url 'masters:assignment_new' course.pk %}">New assignment</a></p>{% endif %}
+  <table>
+    <thead><tr><th>Assignment</th><th>Due</th><th class="num">Points</th><th></th></tr></thead>
+    <tbody>
+    {% for a in assignments %}
+      <tr>
+        <td><strong>{{ a.title }}</strong>{% if a.is_locked %} <span class="tag tag-lock">Required</span>{% endif %}{% if a.is_final_exam %} <span class="tag">Final exam</span>{% endif %}
+          {% if a.category %}<br><small class="muted">{{ a.category.name }}</small>{% endif %}
+          {% if a.file %}<br><a href="{% url 'masters:download' 'assignment' a.pk %}">Download {{ a.file_name }}</a>{% endif %}</td>
+        <td>{% if a.due_week %}Week {{ a.due_week }}{% else %}<span class="muted">Instructor sets</span>{% endif %}</td>
+        <td class="num">{{ a.points|floatformat:"-2" }}</td>
+        <td>{% if can_edit %}<a href="{% url 'masters:assignment_edit' course.pk a.pk %}">Edit</a>
+          <form method="post" action="{% url 'masters:assignment_delete' course.pk a.pk %}">{% csrf_token %}<button class="secondary small" type="submit">Remove</button></form>{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="4" class="muted">No assignments yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if can_edit or perms.teaching.manage_any_section %}
+<section class="card">
+  <h2>Sections using this master</h2>
+  <table>
+    <thead><tr><th>Term</th><th>Section</th><th>Instructor</th><th>Copied</th></tr></thead>
+    <tbody>
+    {% for s in sections %}
+      <tr><td>{{ s.term }}</td><td><a href="{% url 'teaching:course' s.pk %}">{{ course.code }}-{{ s.section_code }}</a></td>
+        <td>{{ s.instructor.get_full_name|default:"TBA" }}</td>
+        <td>{{ s.page.copied_from_master_at|date:"M j, Y" }}{% if s.page.copied_from_master_at < master.updated_at %} <small class="muted">(master changed since)</small>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4" class="muted">No section has a copy yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

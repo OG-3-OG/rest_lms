@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Check the import · RLST{% endblock %}
+{% block content %}
+{% include "masters/_crumbs.html" %}
+<section class="card">
+  <h1>Check what was found in {{ filename }}</h1>
+  {% for note in parsed.notes %}<p class="message warning">{{ note }}</p>{% endfor %}
+  <form method="post" class="stacked">{% csrf_token %}
+    <input type="hidden" name="step" value="save"><input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="filename" value="{{ filename }}">
+    <div><label for="course">Course</label>
+      <select name="course" id="course" required>
+        <option value="">Choose the course…</option>
+        {% for c in courses %}<option value="{{ c.pk }}" {% if c == course %}selected{% endif %}>{{ c.code }} {{ c.title }}</option>{% endfor %}
+      </select>
+      {% if master %}<span class="helptext">This course already has a master. Ticked parts replace what's in it; everything else stays.</span>{% endif %}
+    </div>
+    {% for f in fields %}
+      <div>
+        <input type="checkbox" name="use_{{ f.name }}" id="use_{{ f.name }}" value="1" {% if f.checked %}checked{% endif %}>
+        <label for="use_{{ f.name }}" style="display:inline">Use as the {{ f.label|lower }}</label>
+        {% if f.current %}<span class="helptext">The master already has one; tick to replace it.</span>{% endif %}
+        <textarea name="{{ f.name }}" rows="6" aria-label="{{ f.label }}">{{ f.value }}</textarea>
+        {% if not f.value %}<span class="helptext">Nothing found. Type or paste it here, or leave it unticked.</span>{% endif %}
+      </div>
+    {% endfor %}
+    <div>
+      <input type="checkbox" name="use_weights" id="use_weights" value="1" {% if weights_text and not master_has_categories %}checked{% endif %}>
+      <label for="use_weights" style="display:inline">Use as the grade categories and weights</label>
+      <textarea name="weights" rows="5" aria-label="Grade weights" placeholder="Papers | 40">{{ weights_text }}</textarea>
+      <span class="helptext">One per line: name | percent.{% if master_has_categories %} The master already has categories; they are kept unless you tick “replace” below.{% endif %}</span>
+      {% if master_has_categories %}<div><input type="checkbox" name="replace_weights" id="replace_weights" value="1"> <label for="replace_weights" style="display:inline">Replace the master's categories (only if no master assignment uses them)</label></div>{% endif %}
+    </div>
+    <div>
+      <input type="checkbox" name="use_syllabus" id="use_syllabus" value="1" {% if replace_syllabus %}checked{% endif %}>
+      <label for="use_syllabus" style="display:inline">Keep the whole syllabus text as the master's syllabus</label>
+      <details><summary>Show the text that was read ({{ parsed.text|wordcount }} words)</summary><div class="prose">{{ parsed.text|linebreaks }}</div></details>
+    </div>
+    <p class="muted">The original file is attached to the master either way.</p>
+    <button type="submit">Save to the master course</button>
+    <a href="{% url 'masters:import' %}" class="cancel">Start over</a>
+  </form>
+</section>
+{% endblock %}

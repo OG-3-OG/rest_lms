@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Edit master: {{ course.code }} · RLST{% endblock %}
+{% block content %}
+{% include "masters/_crumbs.html" %}
+<section class="card">
+  <h1>Edit the {{ course.code }} master course</h1>
+  <p class="muted">Changes reach sections set up from now on. Sections that already have their copy keep it.</p>
+  <form method="post" enctype="multipart/form-data" class="stacked">{% csrf_token %}
+    {{ form.non_field_errors }}
+    <div>{{ form.is_ready }} <label for="{{ form.is_ready.id_for_label }}" style="display:inline">{{ form.is_ready.label|capfirst }}</label> <span class="helptext">{{ form.is_ready.help_text }}</span></div>
+    {% for name in form.TEXT_FIELDS %}{% for field in form %}{% if field.name == name %}
+      <div>{{ field.label_tag }}{{ field.errors }}{{ field }}{% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}</div>
+    {% endif %}{% endfor %}{% endfor %}
+    <h2>What instructors can't change</h2>
+    <p class="muted">Locked parts are copied into each section exactly as they are here. The Dean and Administrator can still change them in a section.</p>
+    {% for name in form.LOCK_FIELDS %}{% for field in form %}{% if field.name == name %}
+      <div>{{ field }} <label for="{{ field.id_for_label }}" style="display:inline">{{ field.label|capfirst }}</label></div>
+    {% endif %}{% endfor %}{% endfor %}
+    <button type="submit">Save</button>
+    <a href="{% url 'masters:detail' course.pk %}" class="cancel">Cancel</a>
+  </form>
+</section>
+{% endblock %}
